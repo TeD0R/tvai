@@ -16,15 +16,18 @@ Where the flag is stored:
   `<flag> 01 00 78 <varint>`. The varint is pattern x 16 + track - 1 in device-made patterns (USABLE ADDITION A04
   ends 0x30 to 0x33), probably the sequence id; patterns built by `arrange-pattern` keep A01's value.
 
+`check` reads a scratch copy, so a backup stays byte for byte as it was.
 `fix` copies the project to a NEW folder (never in place, never on the card) and sets the flag to 1 on every
 pattern track whose kit runs the Subtracks machine. Nothing else changes.
 """
 import re
+import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tvproj  # noqa: E402
+from tvproj_pattern import open_copy  # noqa: E402
 
 LEGACY = re.compile(rb"/project/data/patterns/(\d+)/data/tracks/(\d+)/data/note_mutes_enabled$")
 PACKED = re.compile(rb"/project/data/patterns/(\d+)/data/tracks/(\d+)$")
@@ -78,12 +81,13 @@ def global_note_mutes(p):
 
 
 def check(path):
-    p = tvproj.Project(path)
+    p, tmp = open_copy(path)  # opening a project rewrites its database files, so never open the original
     try:
         rows = scan(p)
         gm = global_note_mutes(p)
     finally:
         p.close()
+        shutil.rmtree(tmp)
     bad = [r for r in rows if r[4] and r[3] == 0]
     odd = [r for r in rows if r[4] and r[3] is None]
     name = Path(path).name
