@@ -39,6 +39,11 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+import needs
+
+needs.paths("backups/card/User-Projects-2026-11-01",
+            "backups/card/User-Projects-2026-11-01-before-techno01/DELICATE PLAIN")
+
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable  # vendor/rocksdb/.venv/bin/python (rocksdict)
 sys.path.insert(0, str(ROOT / "tools"))

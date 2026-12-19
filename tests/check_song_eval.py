@@ -14,6 +14,10 @@ ACE-Step and prep_song are stubs; no model runs; everything goes to a temporary 
 import json, sys, tempfile, types
 from pathlib import Path
 
+import needs
+
+needs.paths("vendor/ACE-Step-1.5/.venv", "vendor/ACE-Step-1.5/cli.py")
+
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

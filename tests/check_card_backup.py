@@ -19,6 +19,10 @@ import tempfile
 import time
 from pathlib import Path
 
+import needs
+
+needs.paths(needs.VENV, "backups/card/User-Projects-20261102-1911")
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import card_backup as cb  # noqa: E402

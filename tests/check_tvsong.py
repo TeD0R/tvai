@@ -13,6 +13,10 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+import needs
+
+needs.paths("backups/card/User-Projects-20261212-1305/CONFIDENT TRANSITION ARR")
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from tvproj_check import load  # noqa: E402

@@ -23,6 +23,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+import needs
+
+needs.paths("backups/card/User-Projects-2026-11-01", "backups/card/AI TECHNO 01 V4-device-20261101-2347")
+
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable  # must be vendor/rocksdb/.venv/bin/python (rocksdict)
 sys.path.insert(0, str(ROOT / "tools"))

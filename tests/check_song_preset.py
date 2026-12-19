@@ -15,6 +15,10 @@ Checks, with ACE-Step stubbed (no model runs, temporary folder):
 import json, sys, tempfile, types
 from pathlib import Path
 
+import needs
+
+needs.paths("vendor/ACE-Step-1.5/.venv", "vendor/ACE-Step-1.5/cli.py")
+
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent

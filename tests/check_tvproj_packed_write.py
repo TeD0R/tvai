@@ -25,6 +25,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+import needs
+
+needs.paths(needs.VENV, "backups/card/User-Projects-20261215-1508", "backups/card/User-Projects-20261211-2157")
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build_rap_beat as rb  # noqa: E402

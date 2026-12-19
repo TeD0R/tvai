@@ -14,6 +14,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+import needs
+
+needs.paths(needs.VENV, "backups/card/User-Projects-20261215-1434")
+
 ROOT = Path(__file__).resolve().parent.parent
 BK = ROOT / "backups/card/User-Projects-20261215-1434"
 fails = []

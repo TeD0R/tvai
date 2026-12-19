@@ -27,6 +27,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+import needs
+
+needs.paths(needs.VENV,
+            "backups/card/User-Projects-20261211-2157",
+            "backups/card/User-Projects-20261102-1911/CHARGING GREATCOAT")
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from tvproj import D, Project, pack_ids, seq_id_for, unpack_event, unpack_ids  # noqa: E402

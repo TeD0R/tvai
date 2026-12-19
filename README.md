@@ -23,7 +23,7 @@ the SD card. The scripts in `tools/` read and write Tonverk projects (see "Proje
 - Licence: MIT (`LICENSE`). Third-party code and models you install under `vendor/` keep their own licences.
 - Not affiliated with, endorsed by or supported by Elektron Music Machines. "Tonverk" and "Elektron" are their
   trademarks. The Tonverk manual is Elektron's copyright and is not included: see `references/manual/README.md`.
-- Models are not included. Stable Audio 3 is gated on Hugging Face: you accept its licence yourself (Setup, step 2).
+- Models are not included. Stable Audio 3 is gated on Hugging Face: you accept its licence yourself (Setup, step 3).
   ACE-Step 1.5 and the separation models have their own terms; read them before you publish anything you generate.
 - Writing to the card can lose projects. Back up first, never replace a project folder the device holds, and
   read `docs/tonverk-project-format.md` for what is and is not decoded. Use at your own risk.
@@ -43,12 +43,44 @@ card. Plan and decisions: `docs/ui-plan.md`.
 
 ## Setup (once)
 
-1. Stable Audio 3 code and environment:
-   `cd vendor/stable-audio-3 && uv sync --python 3.12`
-2. Hugging Face: log in, accept the licence on
+Linux only for now: the card is found with `lsblk` and mounted with `udisksctl`. Install what you need; step 1 is
+enough for `prep`, `kit` from your own files, `backup` and the page. Run every command from the repository root.
+
+1. Basics: git, Python 3.11 or newer with numpy, ffmpeg built with soxr, the `rubberband` command and udisks2, all
+   from your distribution. Steps 2 to 5 also need [uv](https://docs.astral.sh/uv/).
+
+       git clone https://github.com/TeD0R/tvai
+       cd tvai
+
+2. Projects (read, review, arrange, repair mutes): `rocksdict` in its own environment.
+
+       uv venv --python 3.12 vendor/rocksdb/.venv
+       uv pip install --python vendor/rocksdb/.venv/bin/python rocksdict
+
+3. Samples and loops (`sfx`, `loop`, `kit` from a style): Stable Audio 3, NVIDIA GPU.
+
+       git clone https://github.com/Stability-AI/stable-audio-3 vendor/stable-audio-3
+       uv sync --project vendor/stable-audio-3 --python 3.12
+
+   On Hugging Face, log in and accept the licence on
    https://huggingface.co/stabilityai/stable-audio-3-small-sfx and
    https://huggingface.co/stabilityai/stable-audio-3-small-music,
    then run `uvx hf auth login` and paste a read token.
+4. Stems, downbeats and reference analysis (`stems`, `prep song`): Beat This! and python-audio-separator. Without it
+   `prep song` falls back to a rougher guess of the first beat of the bar.
+
+       uv venv --python 3.12 vendor/analysis/.venv
+       uv pip install --python vendor/analysis/.venv/bin/python beat-this "audio-separator[gpu]" audioread
+
+5. Full songs (`song`): ACE-Step 1.5, NVIDIA GPU with 8 GB or more. The models are about 10 GB.
+
+       git clone https://github.com/ace-step/ACE-Step-1.5 vendor/ACE-Step-1.5
+       uv sync --project vendor/ACE-Step-1.5 --python 3.12
+
+Versions in use here (2026-12-19): stable-audio-3 at `5f5e6ac`, ACE-Step-1.5 at `ca1e85f`, rocksdict 0.3.29,
+beat-this 1.1.0, audio-separator 0.48.0. If a newer one breaks something, check out or pin these.
+
+Check the result with `make test`: it names every test it skips and what that test needs.
 
 ## Use
 
@@ -115,6 +147,21 @@ the prompt), stretches with Rubber Band R3, finds the first kick from the low ba
 attack and cuts exactly `bars * 4 * 60 / bpm * 48000` samples. On the Tonverk, trig it on the
 first step of every loop length.
 
+## Subtrack mutes that stop working after a reload
+
+On some Subtracks tracks, muting one subtrack does nothing after SAVE and a reload, while muting the whole track
+still works. The affected tracks have the flag `note_mutes_enabled` off in the project
+(`docs/tonverk-project-format.md`, "Subtrack mutes flag"). Needs Setup steps 1 and 2. With the Tonverk in
+SETTINGS > USB DISK MODE:
+
+    python3 tvai.py backup                                            # copies User/Projects to backups/card/<backup>
+    vendor/rocksdb/.venv/bin/python tools/tvproj_fix_mutes.py check backups/card/<backup>/*
+    vendor/rocksdb/.venv/bin/python tools/tvproj_fix_mutes.py fix backups/card/<backup>/"MY PROJECT" out-projects/"MY PROJECT MFIX"
+
+`check` lists the tracks with the flag off. `fix` writes a repaired copy to a new folder and changes nothing else.
+Keep the new name to 24 characters. Copy that folder to `User/Projects/` next to the original, eject the card and LOAD the copy. Confirmed on one
+Tonverk with OS 1.5.0.
+
 ## Projects (RocksDB folders on the card)
 
 The Tonverk keeps each project as a RocksDB folder in `User/Projects/`. The tools work only on local copies:
@@ -124,6 +171,9 @@ The Tonverk keeps each project as a RocksDB folder in `User/Projects/`. The tool
     vendor/rocksdb/.venv/bin/python tools/tvproj_check.py <copy> backups/card/User-Projects-2026-11-01/* backups/card/*-device-*
     python3 tools/tvproj_render.py <copy> <out dir>                          # offline render and mix measurements
     vendor/rocksdb/.venv/bin/python tools/ai_techno_demo.py <saved copy> <new dir>
+
+`tvai project`, below, writes the OS 1.4.x format only: a build in that format did not work on OS 1.5.0. Its default
+template is not in this repository, so give `--template` a backup of a project you saved on the device.
 
 To write a new project from a spec (format: `docs/project-spec.md`; example: `specs/ai_techno_demo.toml`):
 

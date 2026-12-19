@@ -12,6 +12,10 @@ before ACE-Step starts, the log row names the LoRA and scale, and --codes still 
 import json, os, sys, tempfile, types
 from pathlib import Path
 
+import needs
+
+needs.paths("vendor/ACE-Step-1.5/.venv", "vendor/ACE-Step-1.5/cli.py")
+
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

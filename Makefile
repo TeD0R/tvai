@@ -44,20 +44,28 @@ list: ## Show the sample library
 
 check: ## Syntax check of the Python and page scripts
 	$(PY) -c "import ast, pathlib; [ast.parse(f.read_text(), str(f)) for d in ('.', 'tools', 'tools/studio', 'tests') for f in pathlib.Path(d).glob('*.py')]"
-	@for f in tools/studio/static/*.js; do node --check $$f || exit 1; done
+	@if command -v node >/dev/null; then for f in tools/studio/static/*.js; do node --check $$f || exit 1; done; \
+	else echo "skip  page scripts: node is not installed"; fi
 	@echo "syntax ok"
 
 # $(call run,interpreter,files): runs every file, prints the ones that fail with their output, fails at the end.
+# Exit code 77 means the test needs something this computer does not have (tests/needs.py): skipped, not failed.
 define run
-	@fail=0; for t in $(2); do \
-	  if out=$$($(1) $$t 2>&1); then echo "ok    $$t"; else echo "FAIL  $$t"; echo "$$out"; fail=1; fi; \
-	done; exit $$fail
+	@command -v $(1) >/dev/null || { echo "skip  $(words $(2)) tests: $(1) is missing (README, Setup)"; exit 0; }; \
+	ok=0; skip=0; fail=0; for t in $(2); do \
+	  out=$$($(1) $$t 2>&1); code=$$?; \
+	  case $$code in \
+	    0) ok=$$((ok+1)); echo "ok    $$t";; \
+	    77) skip=$$((skip+1)); echo "skip  $$t: $$(echo "$$out" | tail -n 1)";; \
+	    *) fail=$$((fail+1)); echo "FAIL  $$t"; echo "$$out";; \
+	  esac; \
+	done; echo "$$ok ok, $$skip skipped, $$fail failed"; test $$fail -eq 0
 endef
 
 test-studio: ## Test the Studio page (no card, no models)
 	$(call run,$(PY),$(STUDIO_TESTS))
 
-test-projects: ## Test the project readers and writers (uses backups/card)
+test-projects: ## Test the project readers and writers (most need the maintainer's backups)
 	$(call run,$(VENV_PY),$(PROJECT_TESTS))
 
 test-audio: ## Test sample preparation, songs and the card tools

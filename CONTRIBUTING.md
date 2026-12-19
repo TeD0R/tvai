@@ -1,9 +1,14 @@
 # Contributing
 
-Issues and pull requests are welcome.
+All contributors are welcome, coders or not. A report of what worked or broke on your Tonverk, with its OS version,
+helps as much as a pull request.
 
-- Run `make test` before a pull request. It needs no models and no card. The project tests use the RocksDB
-  environment in `vendor/rocksdb/.venv` (`rocksdict`); see `Makefile`.
+- Run `make test` before a pull request. It needs no card. A test that needs something you do not have is skipped and
+  says what it needs: a tool under `vendor/` (README, Setup) or the maintainer's own device backups in
+  `backups/card/`, which hold card contents and are not published. Say in the pull request what was skipped; the
+  maintainer runs the rest.
+- A new test that needs such a file starts with `needs.paths(...)` (`tests/needs.py`). Prefer synthetic data, so that
+  it runs for everyone.
 - Never commit audio (`*.wav`, `*.mp3`, `*.flac`), the Elektron manual or factory sample lists, your card contents,
   tokens or API keys. `.gitignore` covers the usual cases.
 - Device claims need a source: the Tonverk manual page, or a decoded project and a test. Say which.

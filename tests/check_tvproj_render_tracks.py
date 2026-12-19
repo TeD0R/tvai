@@ -13,6 +13,10 @@ SRC index 168 (docs/tonverk-project-format.md, "Subtracks drum set link"); index
 import sys
 from pathlib import Path
 
+import needs
+
+needs.paths(needs.VENV, "backups/card/User-Projects-20261102-1911/CHARGING GREATCOAT")
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import tvproj_render as R  # noqa: E402

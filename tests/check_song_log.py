@@ -10,6 +10,10 @@ with "'int' object is not iterable".
 import json, sys, tempfile, types
 from pathlib import Path
 
+import needs
+
+needs.paths("vendor/ACE-Step-1.5/.venv", "vendor/ACE-Step-1.5/cli.py")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import tvai  # noqa: E402
 
