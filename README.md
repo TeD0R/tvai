@@ -18,6 +18,13 @@ What it should bring:
 Tonverk (48 kHz / 24-bit WAV, peak -1 dBFS, mono when L = R), splits songs into stems and copies the results to
 the SD card. The scripts in `tools/` read and write Tonverk projects (see "Projects" below).
 
+## Tonverk handbook
+
+https://ted0r.github.io/tvai/ is an unofficial handbook for learning the Tonverk: first week, instruments, techno
+patterns you can play in the page, stabs and pads, atmosphere and compression. It is one file, `site/index.html`, and is
+published from `main` by `.github/workflows/pages.yml`. Corrections are welcome as issues or pull requests; give the
+manual page where you can.
+
 ## Status, licence and disclaimers
 
 - Licence: MIT (`LICENSE`). Third-party code and models you install under `vendor/` keep their own licences.
