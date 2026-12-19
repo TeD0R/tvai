@@ -1,0 +1,32 @@
+<section aria-labelledby="card-stateH">
+  <h2 id="card-stateH">Tonverk card</h2>
+  <p id="card-state" class="status" role="status">Looking for the card…</p>
+  <div class="row-actions">
+    <button class="btn" id="card-refresh" type="button">Check Again</button>
+    <button class="btn primary" id="card-backup" type="button">Back Up Projects</button>
+  </div>
+  <p class="hint">Disk mode, on the Tonverk: SETTINGS &gt; USB DISK MODE, [YES], [YES] (playback stops). Afterwards press [NO] (manual p. 75). Back Up mounts the card and copies User/Projects to a new, byte-checked folder under backups/card. This page never ejects the card: eject it yourself.</p>
+  <div id="card-backupJob"></div>
+</section>
+
+<section aria-labelledby="card-pushH">
+  <h2 id="card-pushH">Copy sounds to the card</h2>
+  <p class="hint">Push only adds files and skips any that already exist, because projects lose a file that is replaced (manual p. 75). Do the dry run first and read the paths.</p>
+  <form class="form" id="card-push">
+    <label for="card-what">What to copy
+      <select id="card-what"><option value="date">Everything made on one date</option><option value="keep">Library files tagged keep</option></select></label>
+    <label for="card-date" id="card-dateRow">Date <input id="card-date" type="date" required></label>
+    <div class="row-actions">
+      <button class="btn" type="submit" id="card-dry">Dry Run</button>
+      <button class="btn" type="button" id="card-copy" disabled>Copy to Card…</button>
+    </div>
+  </form>
+  <div id="card-pushStatus" class="status" role="status"></div>
+  <div id="card-pushJob"></div>
+</section>
+
+<section aria-labelledby="card-projH">
+  <h2 id="card-projH">Local project copies</h2>
+  <p class="hint">Last saved first (card clock). Open one in Pattern or Arrange with the Project menu there.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Project copies"><table id="card-projects"></table></div>
+</section>

@@ -1,0 +1,232 @@
+{
+ "raw": {
+  "file": "out/2026-11-01/raw/ace_ya-leil-v2_897798125/222ee82e-b91b-7819-f1c2-7fb75270675c.wav",
+  "seconds": 360.0,
+  "lufs": -16.1,
+  "tp_dbtp": -0.7,
+  "lufs_mono_fold": -16.4,
+  "tp_mono_fold": -3.2,
+  "mono_loss_lu": 0.3,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -17.12,
+  "crest_db": 16.12,
+  "bands": {
+   "sub": {
+    "corr": 0.997,
+    "mono_db": -0.01,
+    "side_mid": 0.037,
+    "share_db": -3.89
+   },
+   "bass": {
+    "corr": 0.987,
+    "mono_db": -0.03,
+    "side_mid": 0.083,
+    "share_db": -4.97
+   },
+   "low_mid": {
+    "corr": 0.67,
+    "mono_db": -0.79,
+    "side_mid": 0.446,
+    "share_db": -8.03
+   },
+   "mid": {
+    "corr": 0.625,
+    "mono_db": -0.92,
+    "side_mid": 0.484,
+    "share_db": -10.07
+   },
+   "high": {
+    "corr": 0.549,
+    "mono_db": -1.11,
+    "side_mid": 0.54,
+    "share_db": -17.74
+   }
+  },
+  "side_mid_all": 0.233,
+  "kick_to_bass_db": -7.68
+ },
+ "master": {
+  "file": "/tmp/claude-1000/agentD/out/chain/master.wav",
+  "seconds": 360.0,
+  "lufs": -14.1,
+  "tp_dbtp": -1.0,
+  "lufs_mono_fold": -14.5,
+  "tp_mono_fold": -1.6,
+  "mono_loss_lu": 0.4,
+  "peak_dbfs": -2.0,
+  "rms_dbfs": -15.14,
+  "crest_db": 13.14,
+  "bands": {
+   "sub": {
+    "corr": 0.997,
+    "mono_db": -0.01,
+    "side_mid": 0.037,
+    "share_db": -3.88
+   },
+   "bass": {
+    "corr": 0.986,
+    "mono_db": -0.03,
+    "side_mid": 0.084,
+    "share_db": -4.99
+   },
+   "low_mid": {
+    "corr": 0.669,
+    "mono_db": -0.79,
+    "side_mid": 0.446,
+    "share_db": -8.01
+   },
+   "mid": {
+    "corr": 0.625,
+    "mono_db": -0.92,
+    "side_mid": 0.485,
+    "share_db": -10.05
+   },
+   "high": {
+    "corr": 0.551,
+    "mono_db": -1.1,
+    "side_mid": 0.538,
+    "share_db": -17.74
+   }
+  },
+  "side_mid_all": 0.233,
+  "kick_to_bass_db": -7.72
+ },
+ "mono120": {
+  "file": "/tmp/claude-1000/agentD/out/chain/mono120.wav",
+  "seconds": 360.0,
+  "lufs": -16.1,
+  "tp_dbtp": -0.8,
+  "lufs_mono_fold": -16.4,
+  "tp_mono_fold": -3.2,
+  "mono_loss_lu": 0.3,
+  "peak_dbfs": -1.07,
+  "rms_dbfs": -17.14,
+  "crest_db": 16.06,
+  "bands": {
+   "sub": {
+    "corr": 1.0,
+    "mono_db": -0.0,
+    "side_mid": 0.001,
+    "share_db": -3.87
+   },
+   "bass": {
+    "corr": 0.998,
+    "mono_db": -0.01,
+    "side_mid": 0.035,
+    "share_db": -4.97
+   },
+   "low_mid": {
+    "corr": 0.691,
+    "mono_db": -0.73,
+    "side_mid": 0.428,
+    "share_db": -8.07
+   },
+   "mid": {
+    "corr": 0.626,
+    "mono_db": -0.91,
+    "side_mid": 0.484,
+    "share_db": -10.05
+   },
+   "high": {
+    "corr": 0.549,
+    "mono_db": -1.11,
+    "side_mid": 0.539,
+    "share_db": -17.72
+   }
+  },
+  "side_mid_all": 0.222,
+  "kick_to_bass_db": -7.68
+ },
+ "mono120_m": {
+  "file": "/tmp/claude-1000/agentD/out/chain/mono120_m.wav",
+  "seconds": 360.0,
+  "lufs": -14.0,
+  "tp_dbtp": -0.9,
+  "lufs_mono_fold": -14.4,
+  "tp_mono_fold": -1.6,
+  "mono_loss_lu": 0.4,
+  "peak_dbfs": -2.0,
+  "rms_dbfs": -15.09,
+  "crest_db": 13.09,
+  "bands": {
+   "sub": {
+    "corr": 1.0,
+    "mono_db": -0.0,
+    "side_mid": 0.001,
+    "share_db": -3.87
+   },
+   "bass": {
+    "corr": 0.998,
+    "mono_db": -0.01,
+    "side_mid": 0.035,
+    "share_db": -4.99
+   },
+   "low_mid": {
+    "corr": 0.69,
+    "mono_db": -0.73,
+    "side_mid": 0.429,
+    "share_db": -8.05
+   },
+   "mid": {
+    "corr": 0.626,
+    "mono_db": -0.91,
+    "side_mid": 0.484,
+    "share_db": -10.03
+   },
+   "high": {
+    "corr": 0.551,
+    "mono_db": -1.1,
+    "side_mid": 0.538,
+    "share_db": -17.72
+   }
+  },
+  "side_mid_all": 0.223,
+  "kick_to_bass_db": -7.72
+ },
+ "mono200_m": {
+  "file": "/tmp/claude-1000/agentD/out/chain/mono200_m.wav",
+  "seconds": 360.0,
+  "lufs": -14.0,
+  "tp_dbtp": -0.9,
+  "lufs_mono_fold": -14.3,
+  "tp_mono_fold": -1.6,
+  "mono_loss_lu": 0.3,
+  "peak_dbfs": -2.0,
+  "rms_dbfs": -15.05,
+  "crest_db": 13.05,
+  "bands": {
+   "sub": {
+    "corr": 1.0,
+    "mono_db": -0.0,
+    "side_mid": 0.0,
+    "share_db": -3.84
+   },
+   "bass": {
+    "corr": 1.0,
+    "mono_db": -0.0,
+    "side_mid": 0.009,
+    "share_db": -4.97
+   },
+   "low_mid": {
+    "corr": 0.769,
+    "mono_db": -0.53,
+    "side_mid": 0.362,
+    "share_db": -8.21
+   },
+   "mid": {
+    "corr": 0.628,
+    "mono_db": -0.9,
+    "side_mid": 0.481,
+    "share_db": -10.0
+   },
+   "high": {
+    "corr": 0.552,
+    "mono_db": -1.1,
+    "side_mid": 0.538,
+    "share_db": -17.69
+   }
+  },
+  "side_mid_all": 0.204,
+  "kick_to_bass_db": -7.73
+ }
+}

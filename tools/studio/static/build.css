@@ -1,0 +1,43 @@
+/* Build panel. Scope every rule with #panel-build. */
+#panel-build textarea.mono {
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  width: 100%;
+  min-height: 320px;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+#panel-build .stages {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  min-width: 0;
+}
+#panel-build .stages legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+#panel-build .choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 2px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+#panel-build .choice:hover { background: var(--bg2); }
+#panel-build .choice:has(input:checked) { border: 2px solid var(--accent); padding: 9px 11px; }
+#panel-build .choice input { grid-row: span 2; width: 18px; height: 18px; margin-top: 3px; }
+#panel-build .choice-title { font-weight: 600; }
+#panel-build .choice .hint { grid-column: 2; margin: 0; }
+#panel-build #build-folder,
+#panel-build #build-blocked { margin: 0 0 12px; }
+#panel-build #build-folder:empty,
+#panel-build #build-blocked:empty,
+#panel-build #build-source:empty { display: none; }
+#panel-build #build-after h3 { font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
+#panel-build #build-after ol { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; max-width: 640px; }
+#panel-build #build-runJob { margin-top: 12px; }

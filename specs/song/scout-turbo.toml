@@ -1,0 +1,23 @@
+# Quick takes to try a caption, lyrics or key before the sft takes (`tvai song --preset specs/song/scout-turbo.toml`).
+# About 2 minutes for two 4-minute takes against about 3.5 for sft (ARABIAN DREAMS v2, 2026-11-05). Why: docs/song-generation-reference.md, section 2.
+
+[about]
+name = "scout-turbo"
+version = 1
+date = "2026-11-06"
+basis = "turbo at ACE-Step's defaults, DCW off by the user's ear (2026-11-05)"
+
+[tvai]
+model = "turbo"
+vae = "official"
+lm = "acestep-5Hz-lm-0.6B"
+
+[ace]
+inference_steps = 8              # turbo is distilled for 8 steps; guidance_scale is forced to 1.0 by ACE-Step
+shift = 3.0                      # not corrected for turbo by ACE-Step; cli.py's default 3.0 is the recommended one
+infer_method = "ode"
+dcw_enabled = false              # ACE-Step turns DCW on for turbo; the user hears it off as better
+audio_format = "wav32"
+lm_temperature = 0.85
+lm_cfg_scale = 2.0
+lm_top_p = 0.9

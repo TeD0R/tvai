@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tvai Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/studio.css">
+<link rel="stylesheet" href="/static/card.css">
+<link rel="stylesheet" href="/static/pattern.css">
+<link rel="stylesheet" href="/static/arrange.css">
+<link rel="stylesheet" href="/static/build.css">
+<link rel="stylesheet" href="/static/library.css">
+<link rel="stylesheet" href="/static/make.css">
+<link rel="stylesheet" href="/static/jobs.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="app">
+  <nav class="sidebar" aria-label="Sections">
+    <p class="brand">tvai Studio</p>
+    <ul id="nav">
+      <li><a href="#card">Card</a></li>
+      <li><a href="#pattern">Pattern</a></li>
+      <li><a href="#arrange">Arrange</a></li>
+      <li><a href="#build">Build</a></li>
+      <li><a href="#library">Library</a></li>
+      <li><a href="#make">Make</a></li>
+      <li><a href="#jobs">Jobs</a></li>
+    </ul>
+  </nav>
+  <div class="page">
+    <header class="toolbar">
+      <h1 id="panelTitle">tvai Studio</h1>
+      <div class="group picker" id="picker">
+        <label class="field" for="projectSelect">Project <select id="projectSelect"></select></label>
+        <label class="field" for="patternSelect">Pattern <select id="patternSelect"></select></label>
+      </div>
+    </header>
+    <main id="content" tabindex="-1">
+      <div id="appStatus" class="status" role="status" aria-live="polite"></div>
+      <section class="panel" id="panel-card" hidden></section>
+      <section class="panel" id="panel-pattern" hidden></section>
+      <section class="panel" id="panel-arrange" hidden></section>
+      <section class="panel" id="panel-build" hidden></section>
+      <section class="panel" id="panel-library" hidden></section>
+      <section class="panel" id="panel-make" hidden></section>
+      <section class="panel" id="panel-jobs" hidden></section>
+    </main>
+  </div>
+</div>
+
+<dialog id="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+  <form method="dialog">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmMessage"></p>
+    <pre id="confirmDetail" tabindex="0"></pre>
+    <label class="field" id="confirmTypedRow" for="confirmTyped"><span id="confirmTypedLabel"></span>
+      <input id="confirmTyped" type="text" autocomplete="off" spellcheck="false"></label>
+    <div class="actions">
+      <button class="btn" value="cancel" id="confirmCancel">Cancel</button>
+      <button class="btn primary" value="ok" id="confirmOk">Continue</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/static/studio.js"></script>
+<script src="/static/card.js"></script>
+<script src="/static/pattern.js"></script>
+<script src="/static/arrange.js"></script>
+<script src="/static/build.js"></script>
+<script src="/static/library.js"></script>
+<script src="/static/make.js"></script>
+<script src="/static/jobs.js"></script>
+<script>Studio.start();</script>
+</body>
+</html>

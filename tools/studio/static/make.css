@@ -1,0 +1,34 @@
+/* Make panel. Scope every rule with #panel-make. */
+#panel-make .make-choice { display: flex; flex-wrap: wrap; gap: 8px; }
+#panel-make .make-choice label { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target);
+  padding: 0 12px; border: 1px solid var(--sep); border-radius: var(--radius); background: var(--bg); cursor: pointer; }
+#panel-make .make-choice label:hover { background: var(--bg3); }
+#panel-make .make-choice label:has(input:checked) { background: var(--on); border-color: var(--on-border);
+  color: var(--on-text); font-weight: 600; }
+#panel-make .make-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+#panel-make .make-form { max-width: 680px; }
+#panel-make .make-form h2 { margin-top: 4px; }
+#panel-make .make-form label:not(.check) { display: grid; gap: 4px; color: var(--text2); }
+#panel-make .make-form .row-actions label:not(.check) { min-width: 140px; }
+#panel-make .make-form label.check { display: flex; gap: 8px; align-items: center; min-height: var(--target); color: var(--text); }
+#panel-make .make-form input[type=text], #panel-make .make-form input[type=number],
+#panel-make .make-form select, #panel-make .make-form textarea { color: var(--text); width: 100%; min-width: 0; }
+#panel-make .make-form input[type=checkbox] { width: 18px; height: 18px; margin: 0; flex: none; }
+#panel-make .make-form textarea { font: inherit; }
+#panel-make .make-form select { min-height: var(--target); border-radius: var(--radius); border: 1px solid var(--sep);
+  background: var(--bg); padding: 0 8px; }
+#panel-make .make-form .row-actions { align-items: flex-end; }
+#panel-make .make-form .row-actions > label { flex: 1 1 140px; }
+#panel-make .make-form .row-actions > .hint { flex: 1 1 100%; margin: 0; }
+#panel-make .make-form .hint { margin: 0; }
+#panel-make .make-slots { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+#panel-make .make-slots legend { color: var(--text2); padding: 0 0 4px; }
+#panel-make .make-slots label { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; align-items: center;
+  color: var(--text2); }
+#panel-make .make-slots input { color: var(--text); min-width: 0; }
+#panel-make [aria-busy=true] { opacity: .85; }
+#panel-make #make-job { margin-top: 16px; max-width: 900px; }
+#panel-make #make-status { margin-top: 12px; }
+@media (max-width: 700px) {
+  #panel-make .make-slots label { grid-template-columns: minmax(0, 1fr); }
+}

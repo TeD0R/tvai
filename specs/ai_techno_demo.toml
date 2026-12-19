@@ -1,0 +1,189 @@
+# AI_TECHNO_DEMO: project spec, format v1 (docs/project-spec.md).
+# Describes out-projects/AI_TECHNO_DEMO as read back by tools/tvproj_readback.py (2026-11-02).
+# Sources: docs/ai-techno-demo.md (tracks, chain), tools/update_techno01.py (PERC drum set),
+# tools/make_techno_simple.py (SOUNDS, RISER), docs/data/factory-catalogue.csv (every path checked).
+#
+# Not expressible in format v1:
+#   - Bus tracks T10 and T16 store a sequence length of 16 in A01 and A06; format v1 has no length key for
+#     tracks 9 to 16. The value equals the pattern length, so nothing is lost in playback.
+#   - Not listed, because the readback shows nothing for them: T3 and T4 (empty), T13 to T15 (sends at device defaults).
+#
+
+name = "AI_TECHNO_DEMO"
+bpm = 128
+change = 64
+reset = "Infinite"
+page_mode = "Track"
+transition = "Sequential"
+# The user's mix compressor on T16 (most patterns); A04 and A06 override it below.
+mix_compressor = { scf = -14, thr = 84, rat = 1.5, atk = 26, mup = 3, mix = 127 }
+# Play order from docs/ai-techno-demo.md. Written to the plan file, not into the project.
+chain = ["A01", "A02", "A03", "A03", "A04", "A05", "A06", "A06", "A07", "A08"]
+
+[tracks.1]
+machine = "single"
+sample = "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/1-Bass drums/2-Synthetic/BD Hybrid Bullet.wav"
+
+[tracks.2]
+machine = "subtracks"
+drumset = { name = "AI T01 Perc", slots = [
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/6-Claps/1-Universal/CP Classic Bullet.wav",
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/3-Hihats/1-Natural/HH Hybrid Bullet closed.wav",
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/3-Hihats/1-Natural/HH Hybrid Bullet open.wav",
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/7-Rimshots/RS Hybrid Bullet.wav",
+  "Elektron/Tonverk Factory Library/2-Drum Sets/1-Synthetic Drums/Royalty/7_Shaker_Royalty.wav",
+  "Elektron/Tonverk Factory Library/2-Drum Sets/1-Synthetic Drums/Hybrid Bullet/8_Ride_HybridBullet.wav",
+  "Elektron/Tonverk Factory Library/2-Drum Sets/1-Synthetic Drums/Hybrid Bullet/3_Tom_HybridBullet.wav",
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/4-Cymbals/1-Universal/CY Hybrid Crash.wav",
+] }
+
+[tracks.5]
+machine = "single"
+sample = "Elektron/Tonverk Factory Library/3-Single Samples/2-Tonal/Basses/1-Hit/Polaroid Pulse.wav"
+note = 57
+rout = "BUS 2"
+
+[tracks.6]
+machine = "single"
+sample = "User/Elektron Site/Twin Shot Sound Pack/CHORD Ken.wav"
+
+[tracks.7]
+machine = "single"
+sample = "Elektron/Tonverk Factory Library/3-Single Samples/2-Tonal/Pads/Tendril Am.wav"
+
+[tracks.8]
+machine = "single"
+sample = "Elektron/Tonverk Factory Library/3-Single Samples/3-Textures/Soundscapes/Empty Factory.wav"
+
+[buses.2]
+scs = "TRK1"
+compressor = { scf = -6, thr = 46, rat = 1.5, atk = 5, rel = 11, mup = 9, mix = 60 }
+
+# A01 Intro: kick, closed hat offbeats, one bass hit, texture on a 128-step track.
+[[patterns]]
+id = "A01"
+label = "Intro"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "3:62 7:62 11:62 15:62"
+[patterns.tracks.5]
+trigs = "1:60"
+[patterns.tracks.8]
+trigs = "1"
+length = 128
+
+# A02 Build: plus clap on 5 and 13, bass offbeats.
+[[patterns]]
+id = "A02"
+label = "Build"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "3:62 5 7:62 11:62 13 15:62"
+[patterns.tracks.5]
+trigs = "3 7 11 15"
+[patterns.tracks.8]
+trigs = "1"
+length = 128
+
+# A03 Groove: 16th-note closed hats with open hats on the offbeats, chord on 1.
+[[patterns]]
+id = "A03"
+label = "Groove"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+lev = 98  # the user set this on the device
+[patterns.tracks.2]
+trigs = "2:62 3:64 4:62 5 6:62 7:64 8:62 10:62 11:64 12:62 13 14:62 15:64 16:62"
+[patterns.tracks.5]
+trigs = "3 7 11 15"
+[patterns.tracks.6]
+trigs = "1"
+
+# A04 Break: no kick; dub chord rhythm with delay, pad, texture, quiet shaker.
+[[patterns]]
+id = "A04"
+label = "Break"
+steps = 16
+bars = 4
+mix_compressor = { scf = -14, thr = 75, rat = 1.5, atk = 26, mup = 3, mix = 127 }
+[patterns.tracks.2]
+trigs = "3:67v161 7:67v161 11:67v161 15:67v161"
+[patterns.tracks.6]
+trigs = "1 4 7 19 23 27"
+length = 32
+snd2 = 40
+[patterns.tracks.7]
+trigs = "1"
+length = 64
+[patterns.tracks.8]
+trigs = "1"
+length = 128
+
+# A05 Build: kick, claps on every beat, FX Cinematic swell on step 1 of a 64-step track.
+[[patterns]]
+id = "A05"
+label = "Build"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "1 3:62 5 7:62 9 11:62 13 15:62"
+[patterns.tracks.8]
+sample = "Elektron/Tonverk Factory Library/3-Single Samples/4-FX/Long/FX Cinematic.wav"
+trigs = "1"
+length = 64
+
+# A06 Main: A03 plus the pad. The user's tuned mix compressor (THR 91, ATK 28, REL 31, MUP 5).
+[[patterns]]
+id = "A06"
+label = "Main"
+steps = 16
+bars = 4
+mix_compressor = { scf = -14, thr = 91, rat = 1.5, atk = 28, rel = 31, mup = 5, mix = 127 }
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "2:62 3:64 4:62 5 6:62 7:64 8:62 10:62 11:64 12:62 13 14:62 15:64 16:62"
+[patterns.tracks.5]
+trigs = "3 7 11 15"
+[patterns.tracks.6]
+trigs = "1"
+[patterns.tracks.7]
+trigs = "1"
+length = 64
+
+# A07 Variation: A03 without chord.
+[[patterns]]
+id = "A07"
+label = "Variation"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "2:62 3:64 4:62 5 6:62 7:64 8:62 10:62 11:64 12:62 13 14:62 15:64 16:62"
+[patterns.tracks.5]
+trigs = "3 7 11 15"
+
+# A08 Outro: kick, closed hats, texture on a 128-step track.
+[[patterns]]
+id = "A08"
+label = "Outro"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "3:62 7:62 11:62 15:62"
+[patterns.tracks.8]
+trigs = "1"
+length = 128

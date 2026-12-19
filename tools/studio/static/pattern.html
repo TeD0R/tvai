@@ -1,0 +1,46 @@
+<section aria-labelledby="pattern-tracksH">
+  <h2 id="pattern-tracksH">Tracks</h2>
+  <p class="hint" id="pattern-hint">Loading the pattern…</p>
+  <div id="pattern-status" class="status" role="status"></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Tracks of the pattern"><table id="pattern-tracks"></table></div>
+</section>
+
+<section aria-labelledby="pattern-revH">
+  <h2 id="pattern-revH">Review</h2>
+  <p class="hint">Checks the pattern against the project's own rules and the device manual: routing, the kick's sidechain, dry kick and bass, hat velocities and choke. It changes nothing; each point names its source.</p>
+  <div class="row-actions">
+    <button class="btn primary" id="pattern-review" type="button">Review Pattern</button>
+  </div>
+  <div id="pattern-reviewStatus" class="status" role="status"></div>
+  <div id="pattern-reviewCli"></div>
+  <div id="pattern-reviewOut" class="review" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="pattern-syncH">
+  <h2 id="pattern-syncH">Copy a track's sound</h2>
+  <p class="hint">Gives the other patterns this track's sound from one pattern. The Tonverk keeps a separate copy of each track's sound in every pattern (manual p. 33). The copy goes to a NEW folder under out-projects; nothing is changed in the project it came from. A project saved on OS 1.5.0 is refused: copying sounds is not decoded for that layout yet.</p>
+  <form class="form" id="pattern-sync">
+    <label for="pattern-track">Track
+      <select id="pattern-track"></select></label>
+    <label for="pattern-from">Copy from pattern
+      <select id="pattern-from"></select></label>
+    <fieldset>
+      <legend>Copy to patterns</legend>
+      <div class="checks" id="pattern-targets"></div>
+      <p class="hint">Nothing ticked means every other pattern.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Parts</legend>
+      <div class="checks" id="pattern-parts"></div>
+      <p class="hint">Nothing ticked copies the whole sound. Tracks 9 to 12 are buses: only Insert FX 1, Insert FX 2 and the mix part exist.</p>
+    </fieldset>
+    <label class="check" for="pattern-lev"><input id="pattern-lev" type="checkbox"> Also copy LEV, ROUT and sends</label>
+    <p class="hint">Off by default, because the mix levels are set per pattern. With parts ticked, this adds the mix part.</p>
+    <div class="row-actions">
+      <button class="btn" type="submit" id="pattern-copy">Copy Sound</button>
+    </div>
+  </form>
+  <div id="pattern-syncCli"></div>
+  <div id="pattern-syncStatus" class="status" role="status"></div>
+  <pre class="log" id="pattern-syncOut" tabindex="0" aria-label="Output of the copy"></pre>
+</section>

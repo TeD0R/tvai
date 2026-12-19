@@ -1,0 +1,5 @@
+raw out/2026-11-01/raw/ace_ya-leil-v2_897798125/222ee82e-b91b-7819-f1c2-7fb75270675c.wav	360.0s	LUFS -16.1	TP -0.7	monoLUFS -16.4	LOSS 0.3	crest 16.12	kb -7.68	corr/monodB sub:+1.00/-0.0 bass:+0.99/-0.0 low_mid:+0.67/-0.8 mid:+0.62/-0.9 high:+0.55/-1.1
+master /tmp/claude-1000/agentD/out/chain/master.wav	360.0s	LUFS -14.1	TP -1.0	monoLUFS -14.5	LOSS 0.4	crest 13.14	kb -7.72	corr/monodB sub:+1.00/-0.0 bass:+0.99/-0.0 low_mid:+0.67/-0.8 mid:+0.62/-0.9 high:+0.55/-1.1
+mono120 /tmp/claude-1000/agentD/out/chain/mono120.wav	360.0s	LUFS -16.1	TP -0.8	monoLUFS -16.4	LOSS 0.3	crest 16.06	kb -7.68	corr/monodB sub:+1.00/-0.0 bass:+1.00/-0.0 low_mid:+0.69/-0.7 mid:+0.63/-0.9 high:+0.55/-1.1
+mono120_m /tmp/claude-1000/agentD/out/chain/mono120_m.wav	360.0s	LUFS -14.0	TP -0.9	monoLUFS -14.4	LOSS 0.4	crest 13.09	kb -7.72	corr/monodB sub:+1.00/-0.0 bass:+1.00/-0.0 low_mid:+0.69/-0.7 mid:+0.63/-0.9 high:+0.55/-1.1
+mono200_m /tmp/claude-1000/agentD/out/chain/mono200_m.wav	360.0s	LUFS -14.0	TP -0.9	monoLUFS -14.3	LOSS 0.3	crest 13.05	kb -7.73	corr/monodB sub:+1.00/-0.0 bass:+1.00/-0.0 low_mid:+0.77/-0.5 mid:+0.63/-0.9 high:+0.55/-1.1

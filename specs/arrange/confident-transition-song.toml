@@ -1,0 +1,73 @@
+# Song rows over A01 (tools/tvsong.py). Shaped like 'Space Drum Meditation - Banyan', drums only:
+# the user finds T7 and T8 not good sounding (2026-12-12). T2 is the rumble (user, 2026-12-12): it goes with the
+# kick, so no T1 or T2 in the intro, breaks and outro.
+# A01: T1 kick 60. T2 rumble 60, snare 62. T3 snare 62, perc 64. T4 clap 65, closed hat 69, open hat 71, grain 72.
+name = "CONFIDENT SONG"
+source = "A01"
+
+[[sections]]
+label = "INTRO"
+bars = 16
+play = [4]
+drop = { 4 = [65, 71] }
+
+[[sections]]
+label = "BREAK"
+bars = 16
+play = [3, 4]
+drop = { 4 = [65] }
+
+[[sections]]
+label = "DROP"
+bars = 16
+play = [1, 2, 4]
+drop = { 4 = [69, 71, 72] }
+
+[[sections]]
+label = "GROOVE"
+bars = 32
+play = [1, 2, 3, 4]
+
+[[sections]]
+label = "GROOVE"
+bars = 32
+play = [1, 2, 3, 4]
+drop = { 4 = [72] }
+
+[[sections]]
+label = "BREAK"
+bars = 8
+play = [3, 4]
+drop = { 3 = [62], 4 = [65] }
+
+[[sections]]
+label = "DROP"
+bars = 16
+play = [1, 2, 3, 4]
+
+[[sections]]
+label = "BREAK"
+bars = 4
+play = [3, 4]
+drop = { 3 = [62], 4 = [65] }
+
+[[sections]]
+label = "DROP"
+bars = 16
+play = [1, 2, 3, 4]
+
+[[sections]]
+label = "GROOVE"
+bars = 32
+play = [1, 2, 3, 4]
+
+[[sections]]
+label = "GROOVE"
+bars = 16
+play = [1, 2, 4]
+
+[[sections]]
+label = "OUTRO"
+bars = 8
+play = [4]
+drop = { 4 = [65, 71] }

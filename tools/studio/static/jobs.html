@@ -1,0 +1,30 @@
+<section aria-labelledby="jobs-listH">
+  <h2 id="jobs-listH">Jobs</h2>
+  <p class="hint">Newest first. The list refreshes while a job is queued or running. Select a job to see its command, its log and its result files.</p>
+  <p id="jobs-status" class="status" role="status"></p>
+  <p id="jobs-empty" class="empty" hidden>No jobs yet. Start one from another panel, and it will appear here.</p>
+  <div id="jobs-listWrap" class="scroll" tabindex="0" role="region" aria-label="Jobs list">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Command</th>
+          <th scope="col">Arguments</th>
+          <th scope="col">Status</th>
+          <th scope="col">Started</th>
+          <th scope="col">Duration</th>
+          <th scope="col">GPU</th>
+        </tr>
+      </thead>
+      <tbody id="jobs-rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="jobs-detailH">
+  <h2 id="jobs-detailH">Selected job</h2>
+  <p id="jobs-none" class="hint">No job selected.</p>
+  <div id="jobs-box"></div>
+  <h3 id="jobs-filesH" class="sub" hidden>Result files</h3>
+  <p id="jobs-filesNone" class="hint" hidden>No WAV files in this job's log yet.</p>
+  <ul id="jobs-files" class="jobs-files" aria-labelledby="jobs-filesH"></ul>
+</section>

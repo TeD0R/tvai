@@ -1,0 +1,25 @@
+# Reference settings for a final-quality take (`tvai song --preset specs/song/reference-sft.toml ...`).
+# Why each value: docs/song-generation-reference.md, section 2. Flags on the command line win over this file.
+
+[about]
+name = "reference-sft"
+version = 1
+date = "2026-11-06"
+basis = "both takes the user picked by ear were sft (advox-sft_02, shams-sft1-scr); DCW off by ear (2026-11-05)"
+
+[tvai]
+model = "sft"                    # ACE-Step's own advice for detail; user picks 2 of 2
+vae = "official"                 # the favourite's VAE; make the scragvae twin with --codes until the user picks one
+lm = "acestep-5Hz-lm-0.6B"       # the 1.7B LM ran out of memory on this 8 GB card (2026-11-01)
+
+[ace]
+inference_steps = 50             # ACE-Step default for sft (Tutorial.md); 32 to 64 is its recommended range
+guidance_scale = 7.0             # ACE-Step default; lower is the first experiment (section 5, E1)
+shift = 3.0                      # cli.py default and ACE-Step's recommendation
+infer_method = "ode"             # deterministic: the same codes and seed give the same take (bit-identical, 2026-11-06)
+use_adg = false                  # ADG gave the muddiest low-mid (-3.6 dB) in the settings test (2026-11-05)
+dcw_enabled = false              # DCW on sft is 10 to 14 dB duller; the user hears no DCW as better
+audio_format = "wav32"
+lm_temperature = 0.85            # ACE-Step defaults, written out so a log row shows them
+lm_cfg_scale = 2.0
+lm_top_p = 0.9

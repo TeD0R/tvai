@@ -1,0 +1,46 @@
+{
+ "file": "out/chain/mono200_shelf_m115.wav",
+ "seconds": 360.0,
+ "lufs": -12.6,
+ "tp_dbtp": -1.1,
+ "lufs_mono_fold": -12.8,
+ "tp_mono_fold": -1.5,
+ "mono_loss_lu": 0.2,
+ "peak_dbfs": -2.0,
+ "rms_dbfs": -13.59,
+ "crest_db": 11.59,
+ "bands": {
+  "sub": {
+   "corr": 1.0,
+   "mono_db": -0.0,
+   "side_mid": 0.0,
+   "share_db": -3.81
+  },
+  "bass": {
+   "corr": 1.0,
+   "mono_db": -0.0,
+   "side_mid": 0.01,
+   "share_db": -5.02
+  },
+  "low_mid": {
+   "corr": 0.768,
+   "mono_db": -0.53,
+   "side_mid": 0.362,
+   "share_db": -8.16
+  },
+  "mid": {
+   "corr": 0.645,
+   "mono_db": -0.86,
+   "side_mid": 0.468,
+   "share_db": -9.97
+  },
+  "high": {
+   "corr": 0.71,
+   "mono_db": -0.68,
+   "side_mid": 0.411,
+   "share_db": -18.09
+  }
+ },
+ "side_mid_all": 0.199,
+ "kick_to_bass_db": -7.88
+}

@@ -1,0 +1,31 @@
+# third-party clones, venvs, models
+vendor/
+# generated audio and card data
+out/
+out-scratch/
+out-pipe-test/
+backups/
+references/house/
+# third-party reference audio (never committed, never conditioning)
+references/ai_songs/
+__pycache__/
+*.pyc
+*.wav
+*.mp3
+*.flac
+*.aiff
+*.pdf
+
+# Side-Step writes its debug log into the working directory (tools/lora/run_house.sh runs from the repo root)
+sidestep.log
+runs/
+
+# Open-source release (2026-12-19): third-party text, card listings and personal working notes stay local
+references/manual/
+docs/handbook/
+docs/device/
+docs/data/factory-catalogue.csv
+docs/data/card/
+CLAUDE.md
+HANDOVER.md
+rocksdict-config.json

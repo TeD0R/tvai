@@ -1,0 +1,81 @@
+<section aria-labelledby="library-listH">
+  <h2 id="library-listH">Library rows</h2>
+  <p class="hint">Every file the tool made or prepared. Scan for New Files adds rows for new WAVs; it never changes existing tags.</p>
+  <div class="row-actions">
+    <button class="btn" id="library-scan" type="button">Scan for New Files</button>
+    <span id="library-count" role="status" class="hint"></span>
+  </div>
+  <div id="library-scanStatus" class="status" role="status"></div>
+  <div id="library-scanJob"></div>
+  <form class="form" id="library-filters" role="search" aria-label="Filter the library">
+    <label for="library-search">Search (id, file, note)
+      <input id="library-search" type="search" autocomplete="off" spellcheck="false"></label>
+    <label for="library-kind">Kind <select id="library-kind"><option value="">All kinds</option></select></label>
+    <label for="library-role">Role <select id="library-role"><option value="">All roles</option></select></label>
+    <label for="library-style">Style <select id="library-style"><option value="">All styles</option></select></label>
+    <label for="library-status">Status <select id="library-status"><option value="">All statuses</option></select></label>
+  </form>
+  <div class="scroll" tabindex="0" role="region" aria-label="Library rows">
+    <table id="library-table"></table>
+  </div>
+  <div class="row-actions">
+    <button class="btn" id="library-more" type="button" hidden>Show More</button>
+  </div>
+</section>
+
+<section aria-labelledby="library-editH">
+  <h2 id="library-editH">Tags for the selected rows</h2>
+  <p id="library-selection" class="hint" role="status">No row selected. Tick one or more rows in the table.</p>
+  <form class="form" id="library-tags">
+    <label for="library-role2">Role
+      <select id="library-role2"><option value="">No change</option></select></label>
+    <label for="library-style2">Style
+      <select id="library-style2"><option value="">No change</option></select></label>
+    <label for="library-key">Key (for example A minor, Bb major)
+      <input id="library-key" type="text" autocomplete="off" spellcheck="false" placeholder="No change"></label>
+    <label for="library-energy">Energy, 1 (low) to 5 (high)
+      <select id="library-energy"><option value="">No change</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+    <label for="library-status2">Status
+      <select id="library-status2"><option value="">No change</option></select></label>
+    <label for="library-note">Note, one line
+      <input id="library-note" type="text" maxlength="200" autocomplete="off"></label>
+    <div class="row-actions">
+      <button class="btn primary" id="library-save" type="submit" disabled>Save Tags</button>
+    </div>
+  </form>
+  <div id="library-tagStatus" class="status" role="status"></div>
+</section>
+
+<section aria-labelledby="library-playH">
+  <h2 id="library-playH">Listen</h2>
+  <p id="library-playing" class="hint" role="status">Choose Listen on a row to hear it.</p>
+  <audio id="library-audio" controls hidden></audio>
+  <canvas id="library-wave" height="120" role="img" aria-label="No file loaded" hidden></canvas>
+  <div id="library-playStatus" class="status" role="status"></div>
+</section>
+
+<section aria-labelledby="library-prepH">
+  <h2 id="library-prepH">Prepare a File</h2>
+  <p class="hint">Cleans up a file for the Tonverk: one-shot, loop or song. Paths must be inside this repository or the Music folder; the source is never changed.</p>
+  <form class="form" id="library-prep">
+    <label for="library-kindPrep">Kind
+      <select id="library-kindPrep"><option value="oneshot">One-shot</option><option value="loop">Loop</option><option value="song">Song</option></select></label>
+    <label for="library-files">Source files, one full path per line
+      <textarea id="library-files" rows="4" spellcheck="false" required></textarea></label>
+    <label for="library-bpm" id="library-bpmRow">Tempo (BPM), needed for loops and songs
+      <input id="library-bpm" type="number" inputmode="decimal" min="20" max="300" step="0.01"></label>
+    <label for="library-bars" data-kind="loop">Length in bars
+      <input id="library-bars" type="number" inputmode="numeric" min="1" max="64" step="1" value="2"></label>
+    <label for="library-key2" data-kind="song">Key for the file name (optional, for example A minor)
+      <input id="library-key2" type="text" autocomplete="off" spellcheck="false"></label>
+    <label for="library-cut" data-kind="song">Section length in bars
+      <input id="library-cut" type="number" inputmode="numeric" min="1" max="64" step="1" value="8"></label>
+    <label class="check" data-kind="oneshot" for="library-whole"><input id="library-whole" type="checkbox"> Keep the whole clip (no single hit)</label>
+    <label class="check" for="library-scratch"><input id="library-scratch" type="checkbox" checked> Write to the scratch folder (not the library)</label>
+    <div class="row-actions">
+      <button class="btn primary" id="library-prepare" type="submit">Prepare Files</button>
+    </div>
+  </form>
+  <div id="library-prepStatus" class="status" role="status"></div>
+  <div id="library-prepJob"></div>
+</section>

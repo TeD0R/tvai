@@ -1,0 +1,14 @@
+/* Arrange panel. */
+.spacer { margin-inline-start: auto; }
+#panel-arrange .strip { display: flex; list-style: none; padding: 0; margin: 10px 0 0; gap: 2px; overflow-x: auto; }
+#panel-arrange .strip:empty { display: none; }
+#panel-arrange .part { flex: 1 0 74px; display: grid; padding: 6px 8px; background: var(--bg2); border-radius: 6px; font-size: 12px;
+  border-block-start: 4px solid var(--sep); }
+#panel-arrange .part span { color: var(--text2); }
+#panel-arrange .part.full, #panel-arrange .part.drop, #panel-arrange .part.groove { border-block-start-color: var(--accent); }
+#panel-arrange .part.break { border-block-start-style: dashed; border-block-start-color: var(--text2); }
+#panel-arrange details.advanced summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; color: var(--text2); }
+@media print {
+  .sidebar, header.toolbar, #panel-arrange > :not([aria-labelledby=arrange-rowH]), #panel-arrange .hint, #panel-arrange .row-actions { display: none !important; }
+  .app { display: block; }
+}

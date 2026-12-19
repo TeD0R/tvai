@@ -1,0 +1,49 @@
+<div class="row-actions" role="group" aria-label="Plan actions">
+  <label class="field" for="arrange-name">New project name <input id="arrange-name" type="text" maxlength="24" size="24" autocomplete="off" spellcheck="false"></label>
+  <span class="spacer"></span>
+  <button class="btn" id="arrange-undo" type="button" disabled>Undo</button>
+  <button class="btn" id="arrange-redo" type="button" disabled>Redo</button>
+  <button class="btn" id="arrange-save" type="button">Save Plan</button>
+  <button class="btn primary" id="arrange-build" type="button">Build Song Rows</button>
+</div>
+<div id="arrange-status" class="status" role="status" aria-live="polite"></div>
+<pre class="log" id="arrange-output" tabindex="0" aria-label="Build output"></pre>
+
+<section aria-labelledby="arrange-refH">
+  <h2 id="arrange-refH">Reference</h2>
+  <div class="row-actions">
+    <label class="field" for="arrange-ref">Shape like <select id="arrange-ref"></select></label>
+    <button class="btn" id="arrange-suggest" type="button">Suggest Sections</button>
+  </div>
+  <ol class="strip" id="arrange-strip" tabindex="0" aria-label="Sections of the reference"></ol>
+</section>
+
+<section aria-labelledby="arrange-arrH">
+  <h2 id="arrange-arrH">Arrangement</h2>
+  <div class="row-actions">
+    <span class="totals" id="arrange-totals"></span>
+    <span class="spacer"></span>
+    <button class="btn" id="arrange-add" type="button">Add Section</button>
+  </div>
+  <div class="scroll" id="arrange-wrap"></div>
+</section>
+
+<section aria-labelledby="arrange-rowH">
+  <h2 id="arrange-rowH">Song rows</h2>
+  <p class="hint">What Build writes into song 1: one row per section over the same pattern (manual 10.11). The pattern is not copied or changed. Not yet confirmed by a LOAD on the device.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Song rows table"><table id="arrange-rows"></table></div>
+  <div class="row-actions"><button class="btn" id="arrange-print" type="button">Print Row Sheet</button></div>
+</section>
+
+<section aria-labelledby="arrange-patH">
+  <h2 id="arrange-patH">Pattern</h2>
+  <p class="hint" id="arrange-patHint"></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Pattern table"><table id="arrange-patTable"></table></div>
+</section>
+
+<details class="advanced">
+  <summary>Advanced: legacy pattern copies</summary>
+  <p class="hint">Writes one copy of the pattern per section instead of song rows. A later change to a sound has to be made in every copy.</p>
+  <label class="field" for="arrange-replace"><input id="arrange-replace" type="checkbox"> Rebuild patterns that already hold trigs</label>
+  <div class="row-actions"><button class="btn" id="arrange-legacy" type="button">Build Legacy Pattern Copies</button></div>
+</details>

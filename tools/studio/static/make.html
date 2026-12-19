@@ -1,0 +1,196 @@
+<section aria-labelledby="make-chooseH">
+  <h2 id="make-chooseH">What to make</h2>
+  <div class="make-choice" role="radiogroup" aria-labelledby="make-chooseH">
+    <label><input type="radio" name="make-command" value="sfx" checked> Sound</label>
+    <label><input type="radio" name="make-command" value="loop"> Loop</label>
+    <label><input type="radio" name="make-command" value="kit"> Kit</label>
+    <label><input type="radio" name="make-command" value="song"> Song</label>
+    <label><input type="radio" name="make-command" value="stems"> Stems</label>
+    <label><input type="radio" name="make-command" value="vocal-chops"> Vocal Chops</label>
+  </div>
+  <datalist id="make-sounds"></datalist>
+  <datalist id="make-vocal-stems"></datalist>
+</section>
+
+<form class="form make-form" id="make-sfx" aria-labelledby="make-sfxH">
+  <h2 id="make-sfxH">Sound</h2>
+  <p class="hint">One-shots from Stable Audio Small. Name the source, how it is struck, the room and the decay. Batch of four: about 9 s on the RTX 3060 Ti (measured 2026-11-01).</p>
+  <label>Prompt
+    <textarea name="prompt" rows="3" required aria-describedby="make-sfx-promptHint"></textarea>
+  </label>
+  <p class="hint" id="make-sfx-promptHint">Start with a dash and the run is refused. Prompts get a check before the run.</p>
+  <label>Variations
+    <input type="number" name="n" min="1" max="8" step="1" value="4" required>
+  </label>
+  <label>Seconds to generate
+    <input type="number" name="dur" min="3" max="30" step="0.5" value="3" required>
+  </label>
+  <label>Seed (-1 for a random one)
+    <input type="number" name="seed" min="-1" step="1" value="-1" required>
+  </label>
+  <label class="check"><input type="checkbox" name="texture"> Keep the whole clip (atmospheres, beds)</label>
+  <label class="check"><input type="checkbox" name="scratch" checked> Scratch folder (out-scratch, not out)</label>
+  <div class="row-actions">
+    <button class="btn primary" type="submit" id="make-sfx-go">Generate Sounds</button>
+    <span class="hint">About 9 s for a batch of four.</span>
+  </div>
+</form>
+
+<form class="form make-form" id="make-loop" aria-labelledby="make-loopH" hidden>
+  <h2 id="make-loopH">Loop</h2>
+  <p class="hint">Tempo-locked loops from Stable Audio Small (small-music). It follows a BPM written in the prompt closely (measured 133 for 133).</p>
+  <label>Prompt
+    <textarea name="prompt" rows="3" required></textarea>
+  </label>
+  <label>Tempo (BPM)
+    <input type="number" name="bpm" min="40" max="240" step="any" required>
+  </label>
+  <label>Bars
+    <input type="number" name="bars" min="1" max="16" step="1" value="2" required>
+  </label>
+  <label>Variations
+    <input type="number" name="n" min="1" max="8" step="1" value="4" required>
+  </label>
+  <label>Seed (-1 for a random one)
+    <input type="number" name="seed" min="-1" step="1" value="-1" required>
+  </label>
+  <label class="check"><input type="checkbox" name="scratch" checked> Scratch folder (out-scratch, not out)</label>
+  <div class="row-actions">
+    <button class="btn primary" type="submit" id="make-loop-go">Generate Loop</button>
+    <span class="hint">Time not measured yet.</span>
+  </div>
+</form>
+
+<form class="form make-form" id="make-kit" aria-labelledby="make-kitH" hidden>
+  <h2 id="make-kitH">Kit</h2>
+  <p class="hint">A Subtracks drum set: eight sounds in factory order. Leave every slot empty to generate them, or give files; fill from Kick down with no gap. Paths are relative to the repository. Generating eight sounds takes about 20 s (estimate from the batch rate).</p>
+  <label>Kit name
+    <input type="text" name="name" maxlength="24" required>
+  </label>
+  <label>Style
+    <input type="text" name="style" value="dub techno">
+  </label>
+  <label>Seed (-1 for a random one)
+    <input type="number" name="seed" min="-1" step="1" value="-1" required>
+  </label>
+  <fieldset class="make-slots">
+    <legend>Files, one per slot (all empty to generate)</legend>
+    <label>Kick <input type="text" name="files" list="make-sounds" autocomplete="off"></label>
+    <label>Snare <input type="text" name="files" list="make-sounds" autocomplete="off"></label>
+    <label>Tom <input type="text" name="files" list="make-sounds" autocomplete="off"></label>
+    <label>Clap <input type="text" name="files" list="make-sounds" autocomplete="off"></label>
+    <label>Rim <input type="text" name="files" list="make-sounds" autocomplete="off"></label>
+    <label>ClosedHat <input type="text" name="files" list="make-sounds" autocomplete="off"></label>
+    <label>OpenHat <input type="text" name="files" list="make-sounds" autocomplete="off"></label>
+    <label>Cymbal <input type="text" name="files" list="make-sounds" autocomplete="off"></label>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="scratch" checked> Scratch folder (out-scratch, not out)</label>
+  <div class="row-actions">
+    <button class="btn primary" type="submit" id="make-kit-go">Build Kit</button>
+    <span class="hint">About 20 s when generating.</span>
+  </div>
+</form>
+
+<form class="form make-form" id="make-song" aria-labelledby="make-songH" hidden>
+  <h2 id="make-songH">Song</h2>
+  <p class="hint">A full song from ACE-Step. The evaluation take is on by default: the take is written for listening only, with no tempo lock, mastering or cut. Prep it after you approve it. Captions: positive mood words, a dry close mix, the eight keywords.</p>
+  <label>Caption
+    <textarea name="caption" rows="4" required></textarea>
+  </label>
+  <div class="row-actions">
+    <label>Tempo (BPM)
+      <input type="number" name="bpm" min="40" max="240" step="any" required>
+    </label>
+    <label>Key
+      <input type="text" name="key" required pattern="[A-G][#b]? (major|minor)" placeholder="A minor"
+             title="Like A minor, F# minor or Bb major">
+    </label>
+  </div>
+  <div class="row-actions">
+    <label>Bars
+      <input type="number" name="bars" min="1" max="256" step="1" value="128" required>
+    </label>
+    <label>Takes
+      <select name="takes">
+        <option value="1" selected>1</option>
+        <option value="2">2 (the most that fit 8 GB)</option>
+      </select>
+    </label>
+    <label>Seed (-1 for a random one)
+      <input type="number" name="seed" min="-1" step="1" value="-1" required>
+    </label>
+  </div>
+  <label>Preset
+    <select name="preset" id="make-song-preset"></select>
+  </label>
+  <div class="row-actions">
+    <label>Lyrics file
+      <select name="lyrics" id="make-song-lyrics"></select>
+    </label>
+    <label>Language
+      <input type="text" name="lang" value="ar" pattern="[a-z]{2,8}" required>
+    </label>
+  </div>
+  <label>Name (optional)
+    <input type="text" name="name" pattern="[A-Za-z0-9_-]{1,40}" maxlength="40">
+  </label>
+  <label class="check"><input type="checkbox" name="instrumental"> Instrumental (no lyrics)</label>
+  <label class="check"><input type="checkbox" name="own_caption"> Give the caption to the model word for word</label>
+  <label class="check"><input type="checkbox" name="eval" checked> Evaluation take only (listen first; no tempo lock or cut)</label>
+  <label class="check"><input type="checkbox" name="scratch" checked> Scratch folder (out-scratch, not out)</label>
+  <div class="row-actions">
+    <button class="btn primary" type="submit" id="make-song-go">Generate Song</button>
+    <span class="hint">About 95 s for one song of about 6 minutes; two takes take longer.</span>
+  </div>
+</form>
+
+<form class="form make-form" id="make-stems" aria-labelledby="make-stemsH" hidden>
+  <h2 id="make-stemsH">Stems</h2>
+  <p class="hint">Splits an approved song into vocals, drums, bass and other, cut like its sections. Evaluation takes are not offered: prep the approved take first.</p>
+  <label>Song
+    <select name="song" id="make-stems-song" required></select>
+  </label>
+  <div class="row-actions">
+    <button class="btn primary" type="submit" id="make-stems-go">Split Stems</button>
+    <span class="hint">About 6 minutes for a 6-minute song.</span>
+  </div>
+</form>
+
+<form class="form make-form" id="make-vocal-chops" aria-labelledby="make-vocal-chopsH" hidden>
+  <h2 id="make-vocal-chopsH">Vocal Chops</h2>
+  <p class="hint">Cuts a vocal stem into bar-aligned phrase one-shots for a Subtracks phrase kit. Give the project tempo; the stem is stretched to it.</p>
+  <label>Stem file
+    <input type="text" name="stem" list="make-vocal-stems" autocomplete="off" required>
+  </label>
+  <div class="row-actions">
+    <label>Project tempo (BPM)
+      <input type="number" name="bpm" min="40" max="240" step="any" required>
+    </label>
+    <label>Stem tempo (BPM, optional)
+      <input type="number" name="src_bpm" min="40" max="240" step="any">
+    </label>
+  </div>
+  <div class="row-actions">
+    <label>Key (optional)
+      <input type="text" name="key" pattern="[A-G][#b]? (major|minor)" placeholder="D minor">
+    </label>
+    <label>Name (optional)
+      <input type="text" name="name" pattern="[A-Za-z0-9_-]{1,40}" maxlength="40">
+    </label>
+  </div>
+  <div class="row-actions">
+    <label>Longest piece (bars)
+      <input type="number" name="max_bars" min="1" max="16" step="1" value="4" required>
+    </label>
+    <label>Pickup (16ths)
+      <input type="number" name="pickup_steps" min="1" max="15" step="1" value="8" required>
+    </label>
+  </div>
+  <div class="row-actions">
+    <button class="btn primary" type="submit" id="make-vocal-chops-go">Cut Vocal Chops</button>
+    <span class="hint">Time not measured yet.</span>
+  </div>
+</form>
+
+<p id="make-status" class="status" role="status"></p>
+<div id="make-job"></div>

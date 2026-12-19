@@ -1,0 +1,290 @@
+# DUB TECHNO 01: project spec, format v1 (docs/project-spec.md).
+# First song built from docs/dub-techno-musicology.md (2026-11-02). Every choice below cites a section of that file (M1 to M7).
+#
+# Shape (M2, M4): 176 bars at 125 BPM, about 5.6 min. Sections of 16 and 32 bars, the deep break at bars 89 to 104
+# (50 to 59 % in), a thinning outro. CHANGE 64 (user default): every chain entry is 4 bars, so the chain has 44 entries.
+#   bars   1- 16 A01 Intro     kick, rain bed, quiet offbeat hats
+#   bars  17- 32 A02 Enter     + bass, first chord stab into the delay
+#   bars  33- 64 A03 Groove A  + shaker, rim, crackle; chord on a dotted grid
+#   bars  65- 80 A04 Groove B  chord on a 32-step rhythm, open hat
+#   bars  81- 88 A05 Thin      kick, chord echo, rain only
+#   bars  89-104 A06 Break     no kick, sparse bass: pad, chord thrown into the delay, rain up
+#   bars 105-136 A07 Main      everything, pad under the groove
+#   bars 137-152 A04 Groove B  again
+#   bars 153-168 A08 Outro     kick, hats, chord echo, rain
+#   bars 169-176 A09 End       kick and rain
+#
+# Key: A minor. CHORD Ken is an Am9 voicing at note 60 (M6); Washed Away Am9 at note 60; Polaroid Pulse is C2 at note 60,
+# so note 57 is A1 (55 Hz).
+#
+# Device steps the format cannot write (do them once, then SAVE under a NEW name, never over this project):
+#   - Send 3 (T15): choose Supervoid Reverb (or Steel Box, or Rumsklang); decay about 1.2 to 2.5 s, HPF 200 to 300 Hz (M7).
+#     The spec sends pad and chord to Send 3; its default machine is not decoded.
+#   - Send 2 (T14) Saturator Delay: TIME 24 (1/8 dotted), FDBK for 4 or 5 audible repeats, HPF 200 to 300 Hz, LPF 5 to 8 kHz (M7).
+#   - Swing about 54 % and small hat micro timing are optional (M3); no source gives a number.
+#   - Chord filter (FLTR FREQ down, a slow LFO on FREQ) for the filtered-stab signature (M6).
+
+name = "DUB TECHNO 01"
+bpm = 125
+change = 64
+reset = "Infinite"
+page_mode = "Track"
+transition = "Sequential"
+mix_compressor = "default"
+chain = [
+  "A01", "A01", "A01", "A01",
+  "A02", "A02", "A02", "A02",
+  "A03", "A03", "A03", "A03", "A03", "A03", "A03", "A03",
+  "A04", "A04", "A04", "A04",
+  "A05", "A05",
+  "A06", "A06", "A06", "A06",
+  "A07", "A07", "A07", "A07", "A07", "A07", "A07", "A07",
+  "A04", "A04", "A04", "A04",
+  "A08", "A08", "A08", "A08",
+  "A09", "A09",
+]
+
+# M5: the dub kick. Body 53 Hz, decay to -30 dB about 200 ms. Dry: no sends.
+# User, 2026-11-02, after hearing DUB TECHNO 01: the kick is loud; play it at VEL 116 for a harder hit, with a lower
+# overall level. VEL 100 -> 116 (byte 201 -> 233) and LEV 105 -> 76: -1.5 dB net on the linear model of
+# tools/tvproj_render.py (the device curves are unknown). Was LEV 105, as set in AI TECHNO 01 A06.
+[tracks.1]
+machine = "single"
+sample = "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/1-Bass drums/2-Synthetic/BD Hybrid Bullet.wav"
+lev = 76
+vel = 116
+
+# Percussion on Subtracks. Keys: 60 clap, 62 closed hat (HH Vinyl, M3), 64 open hat, 65 rim, 67 shaker,
+# 69 ride, 71 record crackle (M1), 72 crash.
+[tracks.2]
+machine = "subtracks"
+drumset = { name = "AI DUB Perc", slots = [
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/6-Claps/1-Universal/CP Classic Bullet.wav",
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/3-Hihats/1-Natural/HH Vinyl.wav",
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/3-Hihats/1-Natural/HH Hybrid Bullet open.wav",
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/7-Rimshots/RS Hybrid Bullet.wav",
+  "Elektron/Tonverk Factory Library/2-Drum Sets/1-Synthetic Drums/Royalty/7_Shaker_Royalty.wav",
+  "Elektron/Tonverk Factory Library/2-Drum Sets/1-Synthetic Drums/Hybrid Bullet/8_Ride_HybridBullet.wav",
+  "Elektron/Tonverk Factory Library/2-Drum Sets/3-Utility Drums/Record Crackles/Recordcrackles_7.wav",
+  "Elektron/Tonverk Factory Library/3-Single Samples/1-Drum hits/4-Cymbals/1-Universal/CY Hybrid Crash.wav",
+] }
+# Choke group A (2026-11-02, V2): the closed hat (subtrack 2) cuts the open hat (subtrack 3), as a real hi-hat does.
+choke = { a = [2, 3] }
+
+# Bass, ducked by the kick on BUS 2 (as in AI_TECHNO_DEMO). Dry (M7). LEV 79 as the user set it.
+[tracks.5]
+machine = "single"
+sample = "Elektron/Tonverk Factory Library/3-Single Samples/2-Tonal/Basses/1-Hit/Polaroid Pulse.wav"
+note = 57
+rout = "BUS 2"
+lev = 79
+
+# M6: the filtered Am9 stab that feeds the echo.
+[tracks.6]
+machine = "single"
+sample = "User/Elektron Site/Twin Shot Sound Pack/CHORD Ken.wav"
+lev = 115
+
+# M6, M7: pad that matches the Am9, mostly wet.
+[tracks.7]
+machine = "single"
+sample = "Elektron/Tonverk Factory Library/3-Single Samples/2-Tonal/Pads/Washed Away Am9.wav"
+lev = 100
+
+# M1: the rain bed, the noise spectre. Low level; it stays in the break.
+[tracks.8]
+machine = "single"
+sample = "Elektron/Tonverk Factory Library/3-Single Samples/3-Textures/Field/Blöta Dagar.wav"
+lev = 70
+
+[buses.2]
+scs = "TRK1"
+compressor = { scf = -6, thr = 46, rat = 1.5, atk = 5, rel = 11, mup = 9, mix = 60 }
+
+# A01 Intro: kick, rain, quiet offbeat vinyl hats.
+[[patterns]]
+id = "A01"
+label = "Intro"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "3:62v120 7:62v130 11:62v120 15:62v140"
+snd2 = 10
+[patterns.tracks.8]
+trigs = "1"
+length = 64
+snd2 = 15
+
+# A02 Enter: plus bass on the offbeats and one chord stab thrown into the delay.
+[[patterns]]
+id = "A02"
+label = "Enter"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "3:62v150 7:62v160 11:62v150 15:62v170"
+snd2 = 10
+[patterns.tracks.5]
+trigs = "3 7 11 15"
+[patterns.tracks.6]
+trigs = "3:60v170"
+snd2 = 50
+snd3 = 20
+[patterns.tracks.8]
+trigs = "1"
+length = 64
+snd2 = 15
+
+# A03 Groove A: shaker 16ths with ghost velocities (M3), rim, a crackle on the last step; chord on a dotted grid (M6, M7).
+[[patterns]]
+id = "A03"
+label = "Groove A"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "2:67v90 3:62v170 4:67v120 6:67v90 7:62v180 8:67v120 10:67v90 11:62v170 12:67v120 13:65v140 14:67v90 15:62v180 16:71v110"
+snd2 = 12
+[patterns.tracks.5]
+trigs = "3 7 11 15"
+[patterns.tracks.6]
+trigs = "1:60v180 7:60v150 13:60v165"
+snd2 = 40
+snd3 = 25
+[patterns.tracks.8]
+trigs = "1"
+length = 64
+snd2 = 15
+
+# A04 Groove B: the chord on a 32-step rhythm (the A04 dub rhythm the user heard in AI_TECHNO_DEMO), an open hat.
+[[patterns]]
+id = "A04"
+label = "Groove B"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "2:67v90 3:62v170 4:67v120 6:67v90 7:64v150 8:67v120 10:67v90 11:62v170 12:67v120 13:65v140 14:67v90 15:62v180 16:67v100"
+snd2 = 12
+[patterns.tracks.5]
+trigs = "3 7 11 15"
+[patterns.tracks.6]
+trigs = "1:60v180 4:60v140 7:60v160 19:60v170 23:60v140 27:60v155"
+length = 32
+snd2 = 45
+snd3 = 25
+[patterns.tracks.8]
+trigs = "1"
+length = 64
+snd2 = 15
+
+# A05 Thin: hats and bass gone (M2, the thinning before the break); the chord echo grows.
+[[patterns]]
+id = "A05"
+label = "Thin"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.6]
+trigs = "1:60v170 7:60v140 13:60v150"
+snd2 = 60
+snd3 = 30
+[patterns.tracks.8]
+trigs = "1"
+length = 64
+snd2 = 20
+
+# A06 Break: no kick (M2). The references drop the low band only 3 to 6 dB in a break, so a sparse bass stays (two notes
+# a bar, quieter). Pad up, the chord thrown hard into the delay, rain up, a quiet shaker.
+[[patterns]]
+id = "A06"
+label = "Break"
+steps = 16
+bars = 4
+[patterns.tracks.5]
+trigs = "3:57v150 11:57v150"
+[patterns.tracks.2]
+trigs = "3:67v80 7:67v80 11:67v80 15:67v90 16:71v100"
+snd2 = 20
+[patterns.tracks.6]
+trigs = "1:60v160 4:60v120 7:60v140 19:60v150 23:60v120 27:60v130"
+length = 32
+snd2 = 75
+snd3 = 40
+[patterns.tracks.7]
+trigs = "1"
+length = 64
+lev = 127
+snd3 = 70
+[patterns.tracks.8]
+trigs = "1"
+length = 64
+lev = 90
+snd2 = 25
+
+# A07 Main: the full groove with the pad under it (the return, M2).
+[[patterns]]
+id = "A07"
+label = "Main"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "2:67v90 3:62v180 4:67v120 6:67v90 7:64v150 8:67v120 10:67v90 11:62v180 12:67v120 13:65v150 14:67v90 15:62v190 16:71v110"
+snd2 = 12
+[patterns.tracks.5]
+trigs = "3 7 11 15"
+[patterns.tracks.6]
+trigs = "1:60v180 7:60v150 13:60v165"
+snd2 = 40
+snd3 = 25
+[patterns.tracks.7]
+trigs = "1"
+length = 64
+lev = 80
+snd3 = 60
+[patterns.tracks.8]
+trigs = "1"
+length = 64
+snd2 = 15
+
+# A08 Outro: bass and pad gone, the hats and the chord echo stay (M2, thinning tail).
+[[patterns]]
+id = "A08"
+label = "Outro"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.2]
+trigs = "3:62v150 7:62v160 11:62v150 15:62v170 16:71v100"
+snd2 = 12
+[patterns.tracks.6]
+trigs = "3:60v150"
+snd2 = 60
+snd3 = 30
+[patterns.tracks.8]
+trigs = "1"
+length = 64
+snd2 = 15
+
+# A09 End: kick and rain only.
+[[patterns]]
+id = "A09"
+label = "End"
+steps = 16
+bars = 4
+[patterns.tracks.1]
+trigs = "1 5 9 13"
+[patterns.tracks.8]
+trigs = "1"
+length = 64
+snd2 = 15

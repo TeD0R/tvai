@@ -1,0 +1,20 @@
+{
+ "name": "DUB TECHNO 01",
+ "bpm": 125,
+ "chain": [],
+ "patterns": [
+  {
+   "id": "A01",
+   "label": "Sound sheet"
+  }
+ ],
+ "stage": "sound",
+ "sources": {
+  "1": "A07",
+  "2": "A07",
+  "5": "A07",
+  "6": "A07",
+  "7": "A07",
+  "8": "A07"
+ }
+}

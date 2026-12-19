@@ -1,0 +1,59 @@
+<section aria-labelledby="build-specH">
+  <h2 id="build-specH">Spec</h2>
+  <p class="hint">A project spec (docs/project-spec.md) in specs/. Check Spec reads it without saving. Save Spec writes it to specs/ and only accepts a spec that passes Check. A build reads the saved file.</p>
+  <div class="form">
+    <label for="build-spec">Spec file
+      <select id="build-spec"></select></label>
+    <label for="build-name">Save as (file name, letters, digits, _ and -)
+      <input id="build-name" type="text" autocomplete="off" spellcheck="false"></label>
+    <label for="build-text">Spec text (TOML)
+      <textarea id="build-text" class="mono" rows="22" spellcheck="false" autocomplete="off" aria-describedby="build-specStatus"></textarea></label>
+  </div>
+  <div class="row-actions">
+    <button class="btn" id="build-check" type="button">Check Spec</button>
+    <button class="btn" id="build-save" type="button">Save Spec</button>
+  </div>
+  <div id="build-specStatus" class="status" role="status" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="build-stageH">
+  <h2 id="build-stageH">Build</h2>
+  <p class="hint">Each stage writes a new folder under out-projects/. Nothing on the card changes. Read the stage you need before you build. Whole song and Arrange write one pattern per section, so a later sound change has to be made in each. To arrange one pattern as song rows without copies, use <a href="#arrange">Arrange</a>.</p>
+  <fieldset class="stages">
+    <legend>Stage</legend>
+    <label class="choice" for="build-stage-sound">
+      <input type="radio" name="build-stage" id="build-stage-sound" value="sound" checked>
+      <span class="choice-title">Sound sheet</span>
+      <span class="hint" id="build-stage-sound-d">One pattern, A01, where every track plays. Shape the sounds on the Tonverk, then SAVE. Nothing is arranged yet.</span>
+    </label>
+    <label class="choice" for="build-stage-song">
+      <input type="radio" name="build-stage" id="build-stage-song" value="song">
+      <span class="choice-title">Whole song</span>
+      <span class="hint" id="build-stage-song-d">Every section of the spec at once, one pattern each, with its own trigs. Use it when the spec is finished.</span>
+    </label>
+    <label class="choice" for="build-stage-arrange">
+      <input type="radio" name="build-stage" id="build-stage-arrange" value="arrange">
+      <span class="choice-title">Arrange a saved sound sheet</span>
+      <span class="hint" id="build-stage-arrange-d">Takes the sound sheet saved on the Tonverk (the Project in the toolbar) and writes one pattern per section with its sounds. Edits to A01 carry into every section.</span>
+    </label>
+  </fieldset>
+
+  <div class="form">
+    <label for="build-out">Folder name
+      <input id="build-out" type="text" autocomplete="off" spellcheck="false" aria-describedby="build-folder"></label>
+    <div class="status" id="build-folder"></div>
+    <label for="build-trigs" id="build-trigsRow" hidden>Section trigs
+      <select id="build-trigs">
+        <option value="sheet">Keep my edits to A01 (sheet)</option>
+        <option value="spec">Use the spec's trigs for every section</option>
+      </select></label>
+    <p class="hint" id="build-source"></p>
+  </div>
+  <p class="hint" id="build-blocked"></p>
+  <div class="row-actions">
+    <button class="btn primary" id="build-run" type="button">Build Sound Sheet</button>
+  </div>
+  <div id="build-runStatus" class="status" role="status" aria-live="polite"></div>
+  <div id="build-runJob"></div>
+  <div id="build-after"></div>
+</section>

@@ -1,0 +1,30 @@
+/* Pattern panel. Every rule is scoped by #panel-pattern. */
+#panel-pattern fieldset { border: 1px solid var(--sep); border-radius: var(--radius); padding: 10px 12px 12px; margin: 0;
+  display: grid; gap: 6px; min-width: 0; }
+#panel-pattern legend { color: var(--text2); padding: 0 4px; }
+#panel-pattern fieldset p.hint { margin: 0; }
+#panel-pattern .checks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+#panel-pattern label.check { display: flex; gap: 8px; align-items: center; min-height: var(--target); color: var(--text); }
+#panel-pattern label.check input { width: auto; min-width: 18px; min-height: 18px; margin: 0; }
+#panel-pattern label.check input:disabled { opacity: .45; }
+#panel-pattern .form > label.check { color: var(--text); }
+#panel-pattern table { width: auto; min-width: 100%; }
+#panel-pattern td.sound { max-width: 240px; }
+#panel-pattern tr.voice td, #panel-pattern tr.voice th { color: var(--text2); }
+#panel-pattern .review { max-width: 900px; line-height: 1.5; }
+#panel-pattern .review h3 { font-size: 15px; font-weight: 600; margin: 16px 0 6px; }
+#panel-pattern .review h4 { font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
+#panel-pattern .review p { margin: 0 0 8px; }
+#panel-pattern .review ul { margin: 0 0 10px; padding-inline-start: 20px; }
+#panel-pattern .review li { margin-bottom: 6px; }
+#panel-pattern .review .scroll { margin: 8px 0 12px; }
+#panel-pattern .review table { width: auto; min-width: 0; }
+#panel-pattern .review code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg2);
+  border-radius: 4px; padding: 1px 4px; overflow-wrap: anywhere; }
+#panel-pattern #pattern-reviewCli, #panel-pattern #pattern-syncCli { margin: 10px 0; }
+#panel-pattern .form { max-width: 720px; }
+#panel-pattern .form > label:not(.check) { max-width: 360px; }
+@media (max-width: 700px) {
+  #panel-pattern .form > label:not(.check) { max-width: 100%; }
+  #panel-pattern td.sound { max-width: 140px; }
+}

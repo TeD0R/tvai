@@ -1,0 +1,10 @@
+/* Jobs panel. Every rule is scoped by #panel-jobs. */
+#panel-jobs h3.sub { font-size: 14px; font-weight: 600; margin: 16px 0 8px; }
+#panel-jobs .jobs-pick { min-height: var(--target); text-align: start; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+#panel-jobs .jobs-pick[aria-pressed="true"] { background: var(--on); border-color: var(--on-border); color: var(--on-text); font-weight: 600; }
+#panel-jobs td { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#panel-jobs .jobs-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+#panel-jobs .jobs-files li { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--sep); border-radius: var(--radius); }
+#panel-jobs .jobs-file-name { margin: 0; overflow-wrap: anywhere; }
+#panel-jobs audio { width: 100%; max-width: 560px; min-height: var(--target); }
+#panel-jobs #jobs-status { margin: 0 0 8px; }

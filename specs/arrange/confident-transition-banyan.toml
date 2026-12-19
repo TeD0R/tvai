@@ -1,0 +1,81 @@
+# Draft from tools/arrangement.py suggest: shaped like 'Space Drum Meditation - Banyan'. Edit freely.
+name = "CONFIDENT TRANSITION ARR"
+source = "A01"
+
+[[sections]]
+label = "INTRO"
+bars = 16
+play = [4, 8]
+drop = { 4 = [65] }
+note = "ref bars 1 to 18: nothing (-15.1 dB). Edited 2026-12-11: hats and vocal chord, no kick (user rule: no kick in intros), no clap"
+
+[[sections]]
+label = "BREAK"
+bars = 16
+play = [7, 8]
+note = "ref bars 19 to 34: music (-9.5 dB)"
+
+[[sections]]
+label = "DROP"
+bars = 16
+play = [1, 2, 3, 4, 7, 8]
+drop = { 3 = [64], 4 = [69, 71, 72] }
+note = "ref bars 35 to 46: kick, music (-6.7 dB)"
+
+[[sections]]
+label = "GROOVE"
+bars = 32
+play = [1, 2, 3, 4, 7, 8]
+note = "ref bars 47 to 80: kick, bass, hats, music (-1.0 dB)"
+
+[[sections]]
+label = "GROOVE"
+bars = 32
+play = [1, 2, 3, 4, 7, 8]
+note = "ref bars 81 to 104: kick, hats, music (-5.9 dB)"
+
+[[sections]]
+label = "BREAK"
+bars = 8
+play = [3, 4, 7, 8]
+drop = { 3 = [62], 4 = [65] }
+note = "ref bars 105 to 114: bass, hats, music (-0.1 dB)"
+
+[[sections]]
+label = "DROP"
+bars = 16
+play = [1, 2, 3, 4, 7, 8]
+note = "ref bars 115 to 134: kick, bass, hats, music (-1.7 dB)"
+
+[[sections]]
+label = "BREAK"
+bars = 4
+play = [3, 4, 7, 8]
+drop = { 3 = [62], 4 = [65] }
+note = "ref bars 135 to 138: bass, hats, music (-2.5 dB)"
+
+[[sections]]
+label = "DROP"
+bars = 16
+play = [1, 2, 3, 4, 7, 8]
+note = "ref bars 139 to 150: kick, bass, hats, music (-0.2 dB)"
+
+[[sections]]
+label = "GROOVE"
+bars = 32
+play = [1, 2, 3, 4, 7, 8]
+note = "ref bars 151 to 176: kick, bass, hats, music (-1.0 dB)"
+
+[[sections]]
+label = "GROOVE"
+bars = 16
+play = [1, 2, 3, 4, 7, 8]
+note = "ref bars 177 to 188: kick, bass, hats, music (-3.9 dB)"
+
+[[sections]]
+label = "OUTRO"
+bars = 8
+play = [4, 8]
+drop = { 4 = [65] }
+note = "ref bars 189 to 197: nothing (-38.5 dB). Edited 2026-12-11: hats and vocal chord, as the intro, so the chain does not end in 8 silent bars"
+

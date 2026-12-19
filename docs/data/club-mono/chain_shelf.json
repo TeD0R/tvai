@@ -1,0 +1,46 @@
+{
+ "file": "/tmp/claude-1000/agentD/out/chain/mono200_shelf.wav",
+ "seconds": 360.0,
+ "lufs": -16.2,
+ "tp_dbtp": -1.4,
+ "lufs_mono_fold": -16.4,
+ "tp_mono_fold": -3.2,
+ "mono_loss_lu": 0.2,
+ "peak_dbfs": -1.72,
+ "rms_dbfs": -17.18,
+ "crest_db": 15.46,
+ "bands": {
+  "sub": {
+   "corr": 1.0,
+   "mono_db": -0.0,
+   "side_mid": 0.0,
+   "share_db": -3.83
+  },
+  "bass": {
+   "corr": 1.0,
+   "mono_db": -0.0,
+   "side_mid": 0.009,
+   "share_db": -4.93
+  },
+  "low_mid": {
+   "corr": 0.771,
+   "mono_db": -0.53,
+   "side_mid": 0.36,
+   "share_db": -8.22
+  },
+  "mid": {
+   "corr": 0.646,
+   "mono_db": -0.86,
+   "side_mid": 0.468,
+   "share_db": -10.06
+  },
+  "high": {
+   "corr": 0.707,
+   "mono_db": -0.69,
+   "side_mid": 0.414,
+   "share_db": -18.09
+  }
+ },
+ "side_mid_all": 0.197,
+ "kick_to_bass_db": -7.68
+}
