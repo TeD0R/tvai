@@ -745,3 +745,45 @@ a moment; the two tempo labels of Vocal Chops wrap unevenly on a phone.
 - Found, not fixed: the review's kick check also counts T2 (the same kick sample filtered down as a rumble) as a kick.
 - Not confirmed on the device: the FILL polarity (negate byte 0 read as "plays on FILL"), and that a step's velocity
   wins over the track default.
+
+## Premortem 2026-12-20: guitar jam option 1 (370826c and the built project 124 TECHNO GUITAR)
+
+Changes: `d8ca5b5..370826c` (packed mappings and trig modifiers in `tools/tvproj.py`, `tools/build_guitar_jam.py`, tests,
+the two guides), the built project and its copy on the card, not yet loaded. Premise: we used it on the jam day, and
+something had gone wrong because of it. No independent reviewer agents were run.
+
+| # | Failure story | Check that would catch it | Result |
+|---|---|---|---|
+| 1 | The Tonverk refused the project as corrupt | `tvproj_check` on a folder copied back from the card: PASS, 12 device saves | Not checked on the device: the user's LOAD closes it |
+| 2 | The card copy was damaged although "0 mismatches" was reported | read back with O_DIRECT: 63 files, 0 differ | Ran, holds. **Correction:** the first sha256 run could read the computer's cache instead of the card |
+| 3 | The tests stayed green on a broken builder | 13 deliberate breakages (conditions, velocities, steps, ticks, mutes, tempo, notes) | Ran, holds: 13 of 13 turn a test red |
+| 4 | `tvproj_check` let a corrupt trig modifier or tick list through to the card | one wrong byte in a copy of the build | Found, fixed (a2529aa); it compared only the length |
+| 5 | A corrupt loop mode or mapping kind was read as "id N" and passed the check, against the docstring | `tests/check_tvproj_mapping.py`, failed first | Found, fixed (f72509a). **Correction:** the first probe changed the option byte, not its value, and looked fine |
+| 6 | Stray kicks on steps 3 and 4 blurred beat 1 of every round | T1 has retrig on at 1/4 with LEN 1/4; test failed first | Found, fixed (7fd1fe4): retrig off on the two kicks of bar 4. Whether the device repeats at the very end of LEN is not known |
+| 7 | [FILL] worked the wrong way round and the extra kicks came in every bar | none offline: the negate byte is inferred (agent J) | Not checked: the setup page asks the user to listen for it |
+| 8 | The guitar went silent, because the page said "mute everything except track 1" and it comes in through T9 and T16 | read the page against the routing | Found, fixed (b2e6bd5): mute tracks 2 to 8 |
+| 9 | The guitarist changed chord at the wrong bar, because the page allowed [FILL] anywhere and its kicks are the cue for beat 1 | read the page against the trigs | Found, fixed (b2e6bd5): [FILL] only in the fourth bar |
+| 10 | The user relied on "you already have this in A02" for the guitar input | node 1613 ROUT = 3: BUS 1 in one order, OUT EF in the manual's | Found, fixed (b2e6bd5): claim removed; the next save decides it |
+| 11 | The recorded chord jumped out, or a four-bar loop restarted every bar | T7 LEV 127; manual p. 43: longer lengths copy trigs | Found, fixed (b2e6bd5) |
+| 12 | LOAD threw away unsaved work | manual p. 33 | Found, fixed (b2e6bd5): save first |
+| 13 | The bass was out of tune with the guitar, or too loud (the user had it muted) | none offline: the Wavefinder's pitch is not decoded | Not checked: open A string and ears, on the setup page |
+| 14 | BUS 1 was not on MIDI, or the compressor numbers meant something else | none offline: indexes carried over from OS 1.4.x | Not checked: the user's screen, then the next save |
+| 15 | A device SAVE dropped or renumbered the drum sets, as in DUB TECHNO 01 | device saves keep their numbers (111 KICK HATS holds only mapping 7); our links 1 and 6 exist | Read only, holds |
+| 16 | Another caller of `unpack_mapping` broke (its "flag" became "kind") | grep of all callers; inventory, pattern, review and arrange tests | Ran, holds |
+| 17 | The tests crashed for someone who cloned the repository | fresh clone: 15 and 17 checks pass, the third skips | Ran, holds |
+| 18 | An interrupted backup crashed the modifier test for good | a `.partial` folder in a clone, failed first | Found, fixed (8486cf5) |
+| 19 | A push published the user's project | `git log origin/main..HEAD` | Found, not fixed (G1) |
+| 20 | Option 2 lost the hand settings, or stopped on a missing trig | read `build()`: kit and trigs come from one project | Found, not fixed (G2) |
+
+Open:
+- G1: the built project sits in its own last local commit, "wip: built project 124 TECHNO GUITAR". Drop it before a push
+  unless the user wants it public. Two of its files hold this computer's host name (a default one); 36 files already
+  published in `out-projects/` do as well.
+- G2: `tools/build_guitar_jam.py` reads trigs and kit from the same folder. Option 2 needs the kit from the user's save of
+  option 1 and the trigs from AQUATIC SUBSPACE A01; give `build()` a second source first.
+- G3: `tests/check_studio_guards.py` waits a fixed 0.5 s after cancelling a job and failed once ("cancelled status",
+  "history reloaded") with the whole suite running beside it; alone it passed 4 of 4. Nothing in `tools/studio/` changed.
+  Wait for the status instead, as the other Studio tests do.
+
+Final state: all 43 test files pass, `check_studio_guards` on its own (G3); `tvproj_check` PASS for the build; the card
+folder, read back from the card, equals it.
