@@ -68,7 +68,9 @@ def main():
             r = None
         check(f"refuse: {name}", r is None, str(r))
 
-    folders = [p for b in sorted((ROOT / "backups/card").glob("User-Projects-202612*")) for p in b.iterdir()]
+    # An interrupted backup keeps the name `<name>.partial` (tvai backup); its projects may be incomplete.
+    folders = [p for b in sorted((ROOT / "backups/card").glob("User-Projects-202612*")) if b.suffix != ".partial"
+               for p in sorted(b.iterdir()) if p.is_dir()]
     if not folders:
         print("SKIP saves: no local backups")
     else:
