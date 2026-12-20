@@ -729,3 +729,19 @@ a moment; the two tempo labels of Vocal Chops wrap unevenly on a phone.
   `01 01`, then the `.elmulti` path.
 - With that read in a scratch script A01 summarises completely. `repack_mapping_samples` assumes the same fixed offset
   (id at zone + 13), so it needs the same fix. The project's other mappings read without it.
+- Fixed the same day: the five bytes are the slot options in alphabetical order and the fourth is `loop_mode`, 1 = Off
+  (`Limbo.elmulti` says `loop-mode = 'Off'`); the flag after the zones is the mapping kind (0 DrumSet, 1 MultiSample).
+  `unpack_mapping` and `repack_mapping_samples` share one zone reader; test `tests/check_tvproj_mapping.py`. A
+  multi-sample with loop points (for example Glass) still stops, now with the name of the option.
+
+## 2026-12-20: trig conditions and locks on OS 1.5.0 were invisible to our tools
+
+- Found while building the guitar jam (`docs/guitar-jam-plan.md`, section 9): the packed modifiers hold FILL and A:B
+  conditions, PROB, velocity, length and parameter locks. Decoded; `unpack_modifiers` and `pack_modifiers` in
+  `tools/tvproj.py`.
+- Found, not fixed: `tvai review`, `tvai pattern` and the arrangement page still count a FILL trig as a normal trig and
+  show only the velocity of the event byte on OS 1.5.0 projects (AQUATIC SUBSPACE T1 reads "syncopated" instead of four
+  on the floor). Fix: use `unpack_modifiers` in `tvproj_arrange.track_events` and `tvproj_pattern.summarise`.
+- Found, not fixed: the review's kick check also counts T2 (the same kick sample filtered down as a rumble) as a kick.
+- Not confirmed on the device: the FILL polarity (negate byte 0 read as "plays on FILL"), and that a step's velocity
+  wins over the track default.

@@ -201,9 +201,9 @@ and `tests/check_tvproj_packed.py` checks it. All values below are little-endian
 |---|---|---|
 | Event | `events/<id>/...` subtree (`data/schedule`, `group/some`, `pitch/some`, `velocity/...`) | `events/<id>` = `02 02 00 01, pitch, 00 or 01 + velocity byte, 01, step - 1 (varint), tick (varint)` |
 | Tick | `ticks/<tick>/data/events/<id>` keys | `ticks/<tick>` = `02, count, ids` (varints); the device leaves emptied ticks as `02 00` |
-| Event modifier | subtree | `event_modifiers/<id>` one value, not decoded (p-locks; velocity locks unknown) |
+| Event modifier | subtree | `event_modifiers/<id>` one value, see "Packed trig modifiers" below |
 | Sample | `samples/<id>/data/data` = path | `samples/<id>` = `02, length (varint), path` (card-relative) |
-| Sample mapping | `sample_mappings/<id>/data/...` subtree | one value: `02, zone count`, per zone `pitch, f32 pitch, 01, velocity byte, 01, 5 zero bytes, sample id (varint, 0 = empty), 3 zero bytes`, then `00 or 01 + one byte` (not decoded), `00 or 01 + .eldrum path`, name |
+| Sample mapping | `sample_mappings/<id>/data/...` subtree | one value, see "Packed sample mapping" below |
 | Kit parameter | `kits/<k>/data/presets/<node>/data/parameters/<n>/data/data` (f32), tag NodePresetV1 | `.../parameters/<n>` = f32, tag NodePresetV3 |
 | Pattern track | `patterns/<p>/data/tracks/<t>/...` subtree with `sequence_id` | `patterns/<p>/data/tracks/<t>` = one 66-byte value (a `bitvec::order::Lsb0` header; not decoded); no sequence id, which stays `pattern x 16 + track - 1` |
 
@@ -222,6 +222,38 @@ and `tests/check_tvproj_packed.py` checks it. All values below are little-endian
 - `tvproj_check` compares a build only with device saves of its own layout; the three saves above are in
   `PROJ_REFERENCE`. With so few references, device saves fail against each other on value lengths (tag names,
   paths); a build from one of them copies its values, so the check holds for builds from a reference.
+
+### Packed sample mapping (completed 2026-12-20)
+
+`02, zone count`, the zones, `kind`, `path`, `name`. An option is `00` (none), or `01` and its value.
+
+- Zone: `pitch, f32 pitch, 01 (velocity layers), velocity byte, 01 (slots)`, then the slot: options
+  `keep_looping_on_release, loop_crossfade, loop_end, loop_mode, loop_start`, the sample id (varint, 0 = empty),
+  options `trim_end, trim_start`, and one byte for the strategy (0 = Forward). This is the OS 1.4.x slot in
+  alphabetical order, with `sample_slot` in its place.
+- `loop_mode` 1 = Off: the 16 zones of Limbo in AQUATIC SUBSPACE, and `Limbo.elmulti` has `loop-mode = 'Off'` in every
+  slot. 0 is most likely Forward (not seen). No other option was seen set, so `unpack_mapping` refuses those.
+- `kind`: 0 = DrumSet, 1 = MultiSample, none for older "New"-style sets, as `kind/some/data/tag` on OS 1.4.x. This was
+  the undecoded "one byte" flag.
+- Checked: all 158 mappings in the OS 1.5.0 backups from 2026-12-11 to 2026-12-20 decode and re-pack to their own
+  bytes. Test: `tests/check_tvproj_mapping.py` (runs without backups).
+
+### Packed trig modifiers (decoded 2026-12-20)
+
+`event_modifiers/<event id>`, `group_modifiers/<step - 1>` and `pitch_modifiers/<note>` hold one value each, the OS
+1.4.x `ModifiersV1` fields in alphabetical order. An option is `00`, or `01` and its value.
+
+`02 | chance | condition | locks: bpm, chance, duration, note, quantization_depth, quantization_grid, repeat_enabled,
+repeat_euclid_density, repeat_euclid_length, repeat_time, repeat_velocity, velocity | node count, per node: node
+(varint), count, per lock: index (varint), lock`
+
+- Lock: unlock condition (0 next event; 1 and a pitch: next event of that pitch), `00` (constant), f32. Velocity is
+  0 to 1 (x 127 on the screen), chance in percent, duration in beats (0.25 = 1/16).
+- Condition: `01 | 0, a, b` (A:B) or `01 | 2, bitvec of 32 bits` with bit 0 = FILL, then one negate byte (0 = plays on
+  FILL, 1 = plays when FILL is off; the screen was not checked).
+- Conditions `First` and `Previous` and a set `chance` option were not seen; `unpack_modifiers` refuses them.
+- A trig's velocity can therefore sit in three places: the event byte, the step (group) and the note (pitch).
+- Checked: 2,545 values in the OS 1.5.0 backups re-pack to their own bytes (`tests/check_tvproj_modifiers.py`).
 
 ### Writing into a device-made OS 1.5.0 project (2026-12-15)
 

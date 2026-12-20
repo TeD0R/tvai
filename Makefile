@@ -10,7 +10,8 @@ DATE    ?= $(shell date +%F)
 
 # Tests that read or write Tonverk projects need rocksdict from the venv; the rest use the system Python.
 PROJECT_TESTS := $(filter-out tests/check_tvproj_render_tracks.py,\
-                 $(wildcard tests/check_tvproj*.py tests/check_tvsong.py tests/check_tvparams.py))
+                 $(wildcard tests/check_tvproj*.py tests/check_tvsong.py tests/check_tvparams.py \
+                 tests/check_guitar_jam.py))
 STUDIO_TESTS  := $(wildcard tests/check_studio_*.py)
 OTHER_TESTS   := $(filter-out $(PROJECT_TESTS) $(STUDIO_TESTS),$(wildcard tests/check_*.py))
 

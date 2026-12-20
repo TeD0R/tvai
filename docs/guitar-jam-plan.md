@@ -1,6 +1,10 @@
 # Guitar jam: Tonverk beats for two beginners (plan, 2026-12-20)
 
-Plan only, nothing built. Brief (user, 2026-12-20): a first jam in the week of 2026-12-21. One person plays the
+Status (2026-12-20): option 1 is built and on the card as `124 TECHNO GUITAR`, waiting for the user's LOAD, hand
+settings (`docs/guitar-jam-setup.md`) and SAVE. Options 2 and 3 are not built. Page for the day:
+`docs/guitar-jam-day.md`. Section 9 corrects sections 1 and 2.
+
+Brief (user, 2026-12-20): a first jam in the week of 2026-12-21. One person plays the
 Tonverk, the other an ordinary guitar; neither has played in a group before and both count as beginners (the guitarist
 is rusty, beginner to intermediate, with no amp and no pedal). The music must be easy to join, and there must be
 options to choose from on the day. Start from AQUATIC SUBSPACE A01, samples and effects as they are, more only if
@@ -168,3 +172,30 @@ Factory first: cymbals `CY Crashiest`, `CY Punchline Crash`, `CY Ride Room`; sna
 2. Which day, and will the Xone:96 have arrived? Way B must work without it.
 3. Tonverk OS 1.5.0 or 1.5.1? The card holds the 1.5.1 update; our writers were only tested on 1.5.0.
 4. Audio files of the reference songs, to measure them?
+
+User's answers (2026-12-20): the guitar is electric; the day and the Xone:96 are not known ("we proceed as is"), so
+both ways stay open; no local reference songs, so tempos stay from databases. The OS version was left blank: default,
+built in the 1.5.0 layout like every build that has loaded so far.
+
+## 9. Corrections and working decisions from the build (2026-12-20)
+
+Read once the per-step settings were decoded (`docs/tonverk-project-format.md`, "Packed trig modifiers"):
+- A01's kicks on 15 and 16 and the snare on 15 carry a FILL condition: they play only while [FILL] is held. Section 1
+  listed them as plain trigs. The open hat on 16 has PROB 49.
+- T8 plays the hat set of T4 on Multi Player through flanger and delay, so its Bb is a pitched hat, not a tonal part.
+  It stays muted.
+- T9 (BUS 1) seems to be on the MIDI machine (node 910 index 0 = 1, only seen together with MIDI settings), so its
+  Shape EQ needs [FUNC] + [SRC], SHAPE first. Not checked on the screen.
+- The external inputs on T16 are nodes 1613 and 1614 (level, ROUT, pan): BUS 1 already in A02, A16, B01 and C01, MIX AB
+  in A01 and A09. Not written by us; confirm from the next save.
+- T7 still held its Grainer settings (tune -6, amp attack 70, default note 53), which would play a recorded chord far
+  too low and fade it in.
+
+Working decisions, option 1 (each can be reversed by editing `OPTIONS` in `tools/build_guitar_jam.py`):
+- The FILL trigs stay on [FILL] in bars 1 to 3; in bar 4 the two kicks always play, which marks the end of the loop for
+  both players. Reverse: remove "always".
+- Rims on 4 and 11, A01's five in bar 4. Bass on 4, 7, 11 and 12 (plus 16 in bar 4), only A (33 and 45), never on a
+  beat: any of the three chords fits over it.
+- T2, T4 and T5 keep 16 steps, so an edit there is heard in every bar. T1, T3 and T6 have 64.
+- T6 and T7 are off the GLOBAL mute; T7 was not in the plan, but a mute would silence the recorded chord. T7's default
+  note is 60. Cowbell, `ATL_Hat_215`, T5, T8 and Send 2 stay muted.

@@ -93,19 +93,135 @@ def pack_event(step, pitch, vel, tick):
             + b"\x01" + enc_varint(step - 1) + enc_varint(tick))
 
 
-def repack_mapping_samples(b, sids):
-    """A packed sample mapping with the sample id of the zones in `sids` ({nominal pitch: sample id}) replaced and
-    every other byte kept. Same zone shape checks as unpack_mapping; `repack_mapping_samples(b, {})` returns b."""
-    unpack_mapping(b)  # refuses undecoded shapes before anything is rebuilt
+# The fields of a packed modifiers value (event_modifiers, group_modifiers, pitch_modifiers; OS 1.5.0) in stored order:
+# the OS 1.4.x `ModifiersV1` fields, alphabetical. `chance` was never seen set.
+MODIFIER_LOCKS = ["bpm", "chance", "duration", "note", "quantization_depth", "quantization_grid", "repeat_enabled",
+                  "repeat_euclid_density", "repeat_euclid_length", "repeat_time", "repeat_velocity", "velocity"]
+FILL_MODE = b"\x13bitvec::order::Lsb0\x20\x00\x20\x01"  # ModesEnabled: 32 bits, bit 0 set
+
+
+def unpack_modifiers(b):
+    """{name: value} of one packed modifiers value: "condition": "FILL" or an A:B ratio such as "1:2", with "not " in
+    front when negated; a lock of MODIFIER_LOCKS as (f32 bytes, pitch or None), the pitch when the lock holds until
+    the next event of that pitch; "params": [(node, index, f32 bytes, pitch or None)]. {} for an empty value.
+    Layout: `02 | chance | condition | 12 locks | count, per node: node, count, per lock: index, lock`. A condition:
+    `01 | kind (0 A:B, 2 modes) | a, b or the mode bits | negate`. Other conditions raise ValueError."""
+    if not b or b[0] != 2 or b[1] != 0:
+        raise ValueError(f"packed modifiers of an undecoded shape: {b[:8].hex()}")
+    i, out = 2, {}
+
+    def lock(i):
+        pitch = None
+        if b[i] == 1:
+            pitch, i = b[i + 1], i + 1
+        elif b[i] != 0:
+            raise ValueError(f"packed modifiers: undecoded unlock condition {b[i]}")
+        if b[i + 1] != 0 or len(b) < i + 6:
+            raise ValueError("packed modifiers: undecoded lock value")
+        return (b[i + 2:i + 6], pitch), i + 6
+
+    if b[i] == 1:
+        if b[i + 1] == 0:
+            cond, i = f"{b[i + 2]}:{b[i + 3]}", i + 4
+        elif b[i + 1] == 2 and b.startswith(FILL_MODE, i + 2):
+            cond, i = "FILL", i + 2 + len(FILL_MODE)
+        else:
+            raise ValueError(f"packed modifiers: undecoded trig condition {b[i + 1]}")
+        if b[i] not in (0, 1):
+            raise ValueError("packed modifiers: undecoded trig condition")
+        out["condition"] = ("not " if b[i] else "") + cond
+    elif b[i] != 0:
+        raise ValueError("packed modifiers: undecoded condition")
+    i += 1
+    for name in MODIFIER_LOCKS:
+        if b[i] == 1:
+            out[name], i = lock(i + 1)
+        elif b[i] == 0:
+            i += 1
+        else:
+            raise ValueError(f"packed modifiers: undecoded option {name}")
+    nodes, i = varint(b, i)
+    for _ in range(nodes):
+        node, i = varint(b, i)
+        n, i = varint(b, i)
+        for _ in range(n):
+            index, i = varint(b, i)
+            (value, pitch), i = lock(i)
+            out.setdefault("params", []).append((node, index, value, pitch))
+    if i != len(b):
+        raise ValueError("packed modifiers: undecoded bytes at the end")
+    return out
+
+
+def pack_modifiers(m):
+    """Inverse of unpack_modifiers."""
+    def lock(value, pitch):
+        return (b"\x00" if pitch is None else bytes([1, pitch])) + b"\x00" + value
+
+    out = b"\x02\x00"
+    if "condition" in m:
+        cond = m["condition"].removeprefix("not ")
+        out += b"\x01" + (b"\x02" + FILL_MODE if cond == "FILL" else bytes([0, *map(int, cond.split(":"))]))
+        out += bytes([m["condition"].startswith("not ")])
+    else:
+        out += b"\x00"
+    for name in MODIFIER_LOCKS:
+        out += b"\x01" + lock(*m[name]) if name in m else b"\x00"
+    nodes = {}
+    for node, index, value, pitch in m.get("params", []):
+        nodes.setdefault(node, []).append(enc_varint(index) + lock(value, pitch))
+    out += enc_varint(len(nodes))
+    for node, locks in nodes.items():
+        out += enc_varint(node) + enc_varint(len(locks)) + b"".join(locks)
+    return out
+
+
+LOOP_MODES = {1: "Off"}  # 0 is most likely Forward (the order of the file format), not seen in an OS 1.5.0 save
+MAPPING_KINDS = {0: "DrumSet", 1: "MultiSample"}
+
+
+def mapping_zones(b):
+    """The key zones of a packed sample mapping, [(pitch, sample id, loop mode or None, id start, id end)], and the
+    index after them. One zone: `pitch | f32 pitch | layers | velocity byte | slots | keep_looping_on_release |
+    loop_crossfade | loop_end | loop_mode | loop_start | sample id (varint, 0 = empty) | trim_end | trim_start |
+    strategy`. The seven options are the OS 1.4.x slot options in their alphabetical order, with `sample_slot` in its
+    place; each is 00 (none), or 01 and a value. Only `loop_mode` was seen set (AQUATIC SUBSPACE, Limbo: 01 = Off, as
+    `Limbo.elmulti` says), so another set option, a second layer or slot, or a strategy other than 0 (Forward) raises
+    ValueError."""
+    if not b or b[0] != 2:
+        raise ValueError("packed mapping of an undecoded shape")
     n, i = varint(b, 1)
-    out = bytearray(b[:i])
+    out = []
     for _ in range(n):
         pitch = b[i]
-        sid, j = varint(b, i + 13)
-        out += b[i:i + 13] + enc_varint(sids.get(pitch, sid)) + b[j:j + 3]
-        i = j + 3
-    out += b[i:]
-    return bytes(out)
+        if b[i + 5] != 1 or b[i + 7] != 1:
+            raise ValueError(f"packed mapping zone {pitch}: more than one velocity layer or sample slot")
+        i += 8
+        loop = None
+        for option in ("keep_looping_on_release", "loop_crossfade", "loop_end", "loop_mode", "loop_start"):
+            if b[i] == 1 and option == "loop_mode":
+                loop, i = LOOP_MODES.get(b[i + 1], f"id {b[i + 1]}"), i + 1
+            elif b[i] != 0:
+                raise ValueError(f"packed mapping zone {pitch}: option {option} is set, which is not decoded")
+            i += 1
+        start = i
+        sid, i = varint(b, i)
+        if len(b) < i + 3 or any(b[i:i + 3]):
+            raise ValueError(f"packed mapping zone {pitch}: trim or strategy is set, which is not decoded")
+        out.append((pitch, sid, loop, start, i))
+        i += 3
+    return out, i
+
+
+def repack_mapping_samples(b, sids):
+    """A packed sample mapping with the sample id of the zones in `sids` ({nominal pitch: sample id}) replaced and
+    every other byte kept. Same shape checks as unpack_mapping; `repack_mapping_samples(b, {})` returns b."""
+    unpack_mapping(b)  # refuses undecoded shapes before anything is rebuilt
+    out, done = bytearray(), 0
+    for pitch, sid, _, start, end in mapping_zones(b)[0]:
+        out += b[done:start] + enc_varint(sids.get(pitch, sid))
+        done = end
+    return bytes(out + b[done:])
 
 
 # A new, empty sequence as the device writes it on OS 1.5.0 (sequence 3 of 120 DRY HATS, backup
@@ -152,28 +268,15 @@ def pack_ids(ids):
 
 
 def unpack_mapping(b):
-    """{"zones": [(nominal pitch, sample id or 0)], "path": .eldrum path or "", "name": str} of one packed sample
-    mapping (OS 1.5.0). Decoded from the two mappings of CONFIDENT TRANSITION: `02 | zone count | per zone: pitch,
-    f32 pitch, 01 (layers), velocity byte, 01 (slots), 5 zero bytes, sample id (varint), 3 zero bytes | 00, or
-    01 + one byte (meaning not decoded) | 00, or 01 + .eldrum path (varint length) | name (varint length)`; the
-    tail checked against the 11 mappings of the three OS 1.5.0 saves. Only one layer with one slot per zone is decoded
-    (OS 1.5.0 can store more: velocity layers, round robin); anything else raises ValueError."""
-    if b[0] != 2:
-        raise ValueError("packed mapping of an undecoded shape")
-    n, i = varint(b, 1)
-    zones = []
-    for _ in range(n):
-        pitch = b[i]
-        if b[i + 5] != 1 or b[i + 7] != 1 or any(b[i + 8:i + 13]):
-            raise ValueError(f"packed mapping zone {pitch}: more than one layer or slot, or undecoded options")
-        sid, j = varint(b, i + 13)
-        if any(b[j:j + 3]):
-            raise ValueError(f"packed mapping zone {pitch}: undecoded trailing bytes")
-        zones.append((pitch, sid))
-        i = j + 3
-    flag = None  # an option holding one byte (00 in every save seen); its meaning is not decoded
+    """{"zones": [(nominal pitch, sample id or 0)], "loop_modes": one per zone, "kind": "DrumSet", "MultiSample" or
+    None, "path": .eldrum or .elmulti path or "", "name": str} of one packed sample mapping (OS 1.5.0):
+    `02 | zone count | zones (mapping_zones) | kind: 00, or 01 + enum | path: 00, or 01 + varint length + path |
+    name (varint length)`. Read from CONFIDENT TRANSITION and AQUATIC SUBSPACE, checked against every mapping of the
+    OS 1.5.0 saves; anything not decoded raises ValueError."""
+    zones, i = mapping_zones(b)
+    kind = None
     if b[i] == 1:
-        flag, i = b[i + 1], i + 2
+        kind, i = MAPPING_KINDS.get(b[i + 1], f"id {b[i + 1]}"), i + 2
     elif b[i] == 0:
         i += 1
     else:
@@ -190,7 +293,8 @@ def unpack_mapping(b):
     name = b[i:i + ln].decode()
     if i + ln != len(b):
         raise ValueError("packed mapping: undecoded bytes at the end")
-    return {"zones": zones, "path": path, "name": name, "flag": flag}
+    return {"zones": [(z[0], z[1]) for z in zones], "loop_modes": [z[2] for z in zones], "kind": kind, "path": path,
+            "name": name}
 
 
 def u16(n):
