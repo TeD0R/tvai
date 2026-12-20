@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from tvproj import (D, TICKS_PER_STEP, Project, clone_project, pack_event, pack_ids, pack_modifiers,  # noqa: E402
+from tvproj import (D, TICKS_PER_STEP, Project, clone_project, f32, pack_event, pack_ids, pack_modifiers,  # noqa: E402
                     seq_id_for, u16, u32, unpack_event, unpack_modifiers)
 
 BARS, BAR = 4, 16
@@ -87,8 +87,11 @@ def write_track(p, track, steps, trigs, groups, pattern=0):
         p.put(base + b"group_modifiers/%05d" % (step - 1), mods)
 
 
-def without_condition(b):
-    return pack_modifiers({k: v for k, v in unpack_modifiers(b).items() if k != "condition"})
+def always_once(b):
+    """The step's modifiers without its FILL condition and with retrig off (RTRG): T1 has retrig on at 1/4 with LEN
+    1/4, and a repeat at the very end of LEN would put a stray kick on step 3 or 4 of bar 1 (premortem 2026-12-20)."""
+    m = {k: v for k, v in unpack_modifiers(b).items() if k != "condition"}
+    return pack_modifiers(m | {"repeat_enabled": (f32(0), None)})
 
 
 def build(option, src, dst):
@@ -107,7 +110,7 @@ def build(option, src, dst):
                     trigs.append((bar * BAR + step, note, *events[step, note]))
                     if step in groups:
                         g = groups[step]
-                        new_groups[bar * BAR + step] = (without_condition(g) if last and step in t.get("always", [])
+                        new_groups[bar * BAR + step] = (always_once(g) if last and step in t.get("always", [])
                                                         else g)
             write_track(p, track, BARS * BAR, trigs, new_groups)
         p.ensure_pattern(0, bpm=plan["bpm"], steps=BARS * BAR)

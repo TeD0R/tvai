@@ -125,13 +125,16 @@ def run(tmp):
         ev, groups, bad = got[t]
         home = lambda s: (s - 1) % 16 + 1  # noqa: E731
         same = all(src[t][0].get((home(s), n)) == v for (s, n), v in ev.items())
-        free = {k: v for k, v in unpack_modifiers(src[t][1].get(15, b"\2" + b"\0" * 15)).items() if k != "condition"}
         same_groups = all(g == src[t][1][home(s)] or (t == 1 and s in (63, 64)) for s, g in groups.items())
         check(f"trigs: T{t} {len(ev)} trigs, each one of A01's", same and same_groups)
         check(f"trigs: T{t} each event in its own tick only", not bad, str(bad[:5]))
         if t == 1:
-            check("trigs: T1 step 63 keeps its velocity", unpack_modifiers(groups[63]) == free)
-
+            # A01's velocity, no condition, and RTRG off: T1 has retrig on at 1/4 with LEN 1/4, so if the device
+            # repeats at the very end of LEN, these two would put stray kicks on steps 3 and 4 of bar 1.
+            want = {s: {k: v for k, v in unpack_modifiers(src[1][1][home(s)]).items() if k != "condition"}
+                    | {"repeat_enabled": (struct.pack("<f", 0), None)} for s in (63, 64)}
+            check("trigs: T1 steps 63 and 64 keep their velocity and have retrig off",
+                  {s: unpack_modifiers(groups[s]) for s in (63, 64)} == want, str(groups[63].hex()))
     check("trigs: T7 is empty, 16 steps, default note 60", not got[7][0]
           and b[D + b"sequences/00006/data/default_note"] == b"\x3c" and a[D + b"sequences/00006/data/default_note"] == b"\x35")
 
