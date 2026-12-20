@@ -9,7 +9,8 @@ Perc and a "New" drum set with empty zones.
 
 1. decode:  zones, path, name, kind and loop mode as `Limbo.elmulti` and the sample pool say.
 2. repack:  no change gives the same bytes; a changed id changes only that zone, also when its varint gets shorter.
-3. refuse:  an option we have never seen set (loop start), two layers, two slots, a strategy other than Forward.
+3. refuse:  an option we have never seen set (loop start), two layers, two slots, a strategy other than Forward,
+            a loop mode or a kind of mapping we do not know (premortem 2026-12-20).
 4. project: with the local backup, A01 of AQUATIC SUBSPACE summarises and every T8 and T4 zone names its sample.
 """
 import shutil
@@ -90,6 +91,8 @@ def main():
         "keep looping set": LIMBO[:zone + 8] + b"\x01\x01" + LIMBO[zone + 9:],
         "two velocity layers": LIMBO[:zone + 5] + b"\x02" + LIMBO[zone + 6:],
         "two sample slots": LIMBO[:zone + 7] + b"\x02" + LIMBO[zone + 8:],
+        "unknown loop mode": LIMBO[:zone + 12] + b"\x09" + LIMBO[zone + 13:],
+        "unknown kind": LATIN.replace(b"\x01\x00\x01\x64", b"\x01\x07\x01\x64"),
         "strategy not Forward": LIMBO[:zone + 18] + b"\x01" + LIMBO[zone + 19:],
         "truncated": LIMBO[:200],
     }

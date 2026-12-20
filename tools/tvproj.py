@@ -200,7 +200,9 @@ def mapping_zones(b):
         loop = None
         for option in ("keep_looping_on_release", "loop_crossfade", "loop_end", "loop_mode", "loop_start"):
             if b[i] == 1 and option == "loop_mode":
-                loop, i = LOOP_MODES.get(b[i + 1], f"id {b[i + 1]}"), i + 1
+                if b[i + 1] not in LOOP_MODES:
+                    raise ValueError(f"packed mapping zone {pitch}: loop mode {b[i + 1]} is not decoded")
+                loop, i = LOOP_MODES[b[i + 1]], i + 1
             elif b[i] != 0:
                 raise ValueError(f"packed mapping zone {pitch}: option {option} is set, which is not decoded")
             i += 1
@@ -276,7 +278,9 @@ def unpack_mapping(b):
     zones, i = mapping_zones(b)
     kind = None
     if b[i] == 1:
-        kind, i = MAPPING_KINDS.get(b[i + 1], f"id {b[i + 1]}"), i + 2
+        if b[i + 1] not in MAPPING_KINDS:
+            raise ValueError(f"packed mapping: kind {b[i + 1]} is not decoded")
+        kind, i = MAPPING_KINDS[b[i + 1]], i + 2
     elif b[i] == 0:
         i += 1
     else:
