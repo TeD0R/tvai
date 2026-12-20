@@ -65,6 +65,13 @@ def packed_sample(v):
 PACKED_FREE = {b"/project/data/samples/#": packed_sample,
                b"/project/data/sample_mappings/#": tvproj.unpack_mapping}
 
+# Values whose length says little: a wrong byte keeps it. They must decode too, unless a device-made copy holds the
+# very same value (a trig condition the device writes and we have not decoded yet). Events are left out: the device
+# also writes a six-byte shape we cannot read (docs/findings.md, 2026-12-15).
+PACKED_DECODE = {b"/project/data/sequences/#/data/ticks/#": tvproj.unpack_ids,
+                 **{b"/project/data/sequences/#/data/%s_modifiers/#" % m: tvproj.unpack_modifiers
+                    for m in (b"event", b"group", b"pitch")}}
+
 
 def packed(kv):
     v = kv.get(b"/project/data/signal_flow_version")
@@ -91,6 +98,7 @@ def main():
         sys.exit(__doc__)
     seen_keys = collections.defaultdict(set)
     seen_obj = collections.defaultdict(list)
+    seen_values = set()
     kv = load(target)
     layout = packed(kv)
     used = 0
@@ -100,7 +108,10 @@ def main():
             continue
         used += 1
         for k, v in kv.items():
-            seen_keys[shape(k)].add(len(v))
+            s = shape(k)
+            seen_keys[s].add(len(v))
+            if s in PACKED_DECODE:
+                seen_values.add(v)
         for name, insts in objects(kv).items():
             for inst, shapes in insts.items():
                 seen_obj[name].append((frozenset(shapes), p.rstrip("/").rsplit("/", 1)[-1], inst))
@@ -120,6 +131,13 @@ def main():
             try:
                 PACKED_FREE[s](v)
                 free = True
+            except (ValueError, IndexError) as e:
+                bad += 1
+                print("packed value that does not decode:", k.decode(errors="replace"), e)
+                continue
+        if layout and s in PACKED_DECODE and v not in seen_values:
+            try:
+                PACKED_DECODE[s](v)
             except (ValueError, IndexError) as e:
                 bad += 1
                 print("packed value that does not decode:", k.decode(errors="replace"), e)

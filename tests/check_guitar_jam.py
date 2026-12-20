@@ -13,7 +13,7 @@ saves of User-Projects-20261211-2157 as references.
            snare on 2 and 4; the bass plays only A and never on a beat; every trig equals an A01 trig (velocity,
            micro timing, modifiers); every event sits in its own tick list only.
 4. mutes:  T6 and T7 on; T5, T8 and Send 2 stay muted; the subtrack mutes are the source's.
-5. check:  tools/tvproj_check.py PASS against the OS 1.5.0 saves.
+5. check:  tools/tvproj_check.py PASS against the OS 1.5.0 saves; FAIL on a corrupt trig modifier or tick list.
 """
 import hashlib
 import re
@@ -32,7 +32,7 @@ needs.paths(needs.VENV, SRC_REL, "backups/card/User-Projects-20261211-2157")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build_guitar_jam as gj  # noqa: E402
-from tvproj import D, unpack_event, unpack_ids, unpack_modifiers  # noqa: E402
+from tvproj import D, Project, unpack_event, unpack_ids, unpack_modifiers  # noqa: E402
 from tvproj_check import load  # noqa: E402
 
 SRC = ROOT / SRC_REL
@@ -145,6 +145,17 @@ def run(tmp):
     # 5. check
     r = subprocess.run([PY, str(ROOT / "tools/tvproj_check.py"), str(out), *map(str, REFS)], capture_output=True, text=True)
     check("check: tvproj_check PASS", r.returncode == 0 and "RESULT PASS" in r.stdout, r.stdout[-400:])
+    for what, key, i in (("a trig modifier", D + b"sequences/00000/data/group_modifiers/00062", 10),
+                         ("a tick list", D + b"sequences/00005/data/ticks/0000000360", 0)):
+        broken = Path(tmp) / ("BROKEN" + str(i))
+        shutil.copytree(out, broken)
+        with Project(broken) as p:
+            v = p.db[key]
+            p.put(key, v[:i] + b"\x07" + v[i + 1:])
+        r = subprocess.run([PY, str(ROOT / "tools/tvproj_check.py"), str(broken), *map(str, REFS)], capture_output=True,
+                           text=True)
+        check(f"check: tvproj_check FAIL on {what} of the right length that does not decode",
+              r.returncode == 1 and "does not decode" in r.stdout, r.stdout[-200:])
 
 
 def main():
