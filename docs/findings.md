@@ -718,3 +718,14 @@ a moment; the two tempo labels of Vocal Chops wrap unevenly on a phone.
 - Confirmed by the user: GLOBAL mutes (keys green in GLOBAL MUTE mode) on T2, T3 and the T4 closed hat are stored
   as `tracks/<t>/data/muted/data/direct` = 01 and `notes` bit 60; they were intended.
 
+## 2026-12-20: `unpack_mapping` refuses a multi-sample mapping (AQUATIC SUBSPACE)
+
+- Found, not fixed: `tvai review`, `tvai pattern` and `tools/tvproj_inventory.py` stop on AQUATIC SUBSPACE (backup
+  `User-Projects-20261220-1507`) with "packed mapping zone 24: more than one layer or slot, or undecoded options".
+  Mapping 3 is the factory multi-sample Limbo (`Limbo.elmulti`, 16 zones).
+- The message misleads: each zone has one layer and one slot. The five zero bytes we expect before the sample id are
+  five options, and here the fourth is set: `00 00 00 | 01 01 | 00` (all 16 zones, velocity byte 126). Its meaning is
+  not decoded; in the order of `tvproj.SLOT_OPTIONS` the fourth is `loop_mode`, which would fit a sustained instrument. After the zones the one-byte flag is
+  `01 01`, then the `.elmulti` path.
+- With that read in a scratch script A01 summarises completely. `repack_mapping_samples` assumes the same fixed offset
+  (id at zone + 13), so it needs the same fix. The project's other mappings read without it.
