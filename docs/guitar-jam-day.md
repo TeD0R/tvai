@@ -1,7 +1,7 @@
 # Jam day, one page for both of us
 
-Two beginners, one beat. Nothing here has to be perfect. One rule: **the kick never stops, and we change one thing at a
-time.** Start with `124 TECHNO GUITAR`.
+Two beginners, one beat. Nothing here has to be perfect. One rule: **the kick keeps going (except in a break), and we
+change one thing at a time.** Start with `124 TECHNO GUITAR`.
 
 ## Guitar: one shape, three places
 
@@ -28,7 +28,8 @@ Move up a level only when the one before feels boring.
 
 ## Tonverk: bring the beat in
 
-[MUTE] + [TRIG] turns a track on or off. Before we start, mute everything except track 1.
+[MUTE] + [TRIG] turns a track on or off. Before we start, mute tracks **2 to 8**. Leave 9 to 16 alone: the guitar comes
+in through 9 and 16.
 
 | Track | What it is | When |
 |---|---|---|
@@ -40,7 +41,8 @@ Move up a level only when the one before feels boring.
 | 7 | Recorded guitar chord | once we have recorded one |
 | 8 | Hats with an echo | try it for a few bars, mute it again if it disturbs |
 
-Hold [FILL] for a moment before something new comes in: it adds extra kicks and a snare.
+[FILL] adds a snare to the two extra kicks. Hold it **only in the fourth bar**, when something new is about to come in. In
+any other bar it plays the extra kicks too early and sends the guitar to the wrong chord.
 
 ## The session
 
@@ -56,7 +58,7 @@ Hold [FILL] for a moment before something new comes in: it adds extra kicks and 
 
 - **Listen for the extra kicks.** Every fourth bar ends with two quick ones. Right after them is beat 1, and it is A5.
 - Guitar lost: stop, wait for the extra kicks, play A5. Nobody minds a rest.
-- Tonverk lost: mute everything except track 1 and start adding again. Do not press stop.
+- Tonverk lost: mute tracks 2 to 8 and start adding again. Do not press stop.
 - Both lost: kick alone, count to four out loud together, A5 on "one".
 - Too fast: turn [TEMPO] down to 110 or 100. The chords stay the same.
 

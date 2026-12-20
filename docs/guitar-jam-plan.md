@@ -186,8 +186,9 @@ Read once the per-step settings were decoded (`docs/tonverk-project-format.md`, 
   It stays muted.
 - T9 (BUS 1) seems to be on the MIDI machine (node 910 index 0 = 1, only seen together with MIDI settings), so its
   Shape EQ needs [FUNC] + [SRC], SHAPE first. Not checked on the screen.
-- The external inputs on T16 are nodes 1613 and 1614 (level, ROUT, pan): BUS 1 already in A02, A16, B01 and C01, MIX AB
-  in A01 and A09. Not written by us; confirm from the next save.
+- The external inputs on T16 are nodes 1613 and 1614 (level, ROUT, pan). ROUT is 0 in A01 and A09 (MIX AB, the default)
+  and 3 in A02, A16, B01 and C01. 3 is BUS 1 in the order the tracks use, but OUT EF in the order the manual lists for
+  the inputs (p. 70). Not written by us; the user's next save decides it.
 - T7 still held its Grainer settings (tune -6, amp attack 70, default note 53), which would play a recorded chord far
   too low and fade it in.
 
