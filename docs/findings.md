@@ -810,8 +810,8 @@ means the main session reran or read it; the rest are agent claims.
   `.gitignore` did not cover `out-projects/` (checked). The agent reports 36 of them hold this computer's host name and
   5 `LOG` files hold 32 local paths. **Partly fixed the same day** (user: "stop"): `out-projects/`, `research_notes/`
   and `reports/` are ignored and `out-projects/` is removed from the index, so the next push stops publishing them;
-  the unpushed `124 TECHNO GUITAR` commit is dropped. Open: the files stay in the published history (commit
-  `def6d7f` and earlier) until the user decides on a history rewrite and a force-push.
+  the unpushed `124 TECHNO GUITAR` commit is dropped. The files stay in the published history (commit `def6d7f`
+  and earlier): the user chose to leave that history as it is, no rewrite (2026-12-24, "leave").
 - `tests/check_studio_jobs.py` failed when `TVAI_OUT` was set, because the fake `tvai` inherited it; `make test`
   stopped at the first red suite; no workflow ran tests. **Fixed the same day**: the test gives its runner an
   environment without `TVAI_OUT` (passes both ways); `make test` runs every suite and ends with a totals line
