@@ -1,0 +1,26 @@
+# Runs `make test` on every push and pull request: the tests that need no card, GPU, model or maintainer backup.
+# The project tests skip here (exit 77, counted in the totals line): they need rocksdict from vendor/ and the
+# maintainer's device backups, which never enter the repository (tests/needs.py).
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: System tools (README, Setup step 1)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg rubberband-cli python3-numpy
+          ffmpeg -hide_banner -buildconf | grep -q soxr || { echo "ffmpeg has no soxr"; exit 1; }
+      - name: make test
+        run: make test PY=/usr/bin/python3

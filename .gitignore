@@ -29,3 +29,9 @@ docs/data/card/
 CLAUDE.md
 HANDOVER.md
 rocksdict-config.json
+
+# Local project builds and research notes stay on this computer (user, 2026-12-24): RocksDB LOG files name the
+# computer and local paths. Tests that need a build skip on a fresh clone (tests/needs.py).
+out-projects/
+research_notes/
+reports/

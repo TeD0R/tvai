@@ -10,7 +10,8 @@ DATE    ?= $(shell date +%F)
 
 # Tests that read or write Tonverk projects need rocksdict from the venv; the rest use the system Python.
 PROJECT_TESTS := $(filter-out tests/check_tvproj_render_tracks.py,\
-                 $(wildcard tests/check_tvproj*.py tests/check_tvsong.py tests/check_tvparams.py))
+                 $(wildcard tests/check_tvproj*.py tests/check_tvsong.py tests/check_tvparams.py \
+                 tests/check_guitar_jam.py))
 STUDIO_TESTS  := $(wildcard tests/check_studio_*.py)
 OTHER_TESTS   := $(filter-out $(PROJECT_TESTS) $(STUDIO_TESTS),$(wildcard tests/check_*.py))
 
@@ -71,4 +72,13 @@ test-projects: ## Test the project readers and writers (most need the maintainer
 test-audio: ## Test sample preparation, songs and the card tools
 	$(call run,$(PY),$(OTHER_TESTS))
 
-test: check test-studio test-projects test-audio ## Everything above
+# Every suite runs even when an earlier one fails (one red file used to hide the rest, 2026-12-24). The totals add up
+# the suites' own count lines, so skipped tests are counted, not hidden. Exit 1 if any suite failed.
+test: ## Everything above, then the totals
+	@{ for t in check test-studio test-projects test-audio; do \
+	    $(MAKE) --no-print-directory $$t || echo "FAILED  make $$t"; done; } 2>&1 | \
+	awk '{ print; fflush() } \
+	  /^[0-9]+ ok, [0-9]+ skipped, [0-9]+ failed$$/ { o += $$1; s += $$3; f += $$5 } \
+	  /^skip  [0-9]+ tests: / { s += $$2 } \
+	  /^FAILED  make / { bad = 1 } \
+	  END { printf "total: %d ok, %d skipped, %d failed\n", o, s, f; exit bad }'

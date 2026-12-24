@@ -718,3 +718,125 @@ a moment; the two tempo labels of Vocal Chops wrap unevenly on a phone.
 - Confirmed by the user: GLOBAL mutes (keys green in GLOBAL MUTE mode) on T2, T3 and the T4 closed hat are stored
   as `tracks/<t>/data/muted/data/direct` = 01 and `notes` bit 60; they were intended.
 
+## 2026-12-20: `unpack_mapping` refuses a multi-sample mapping (AQUATIC SUBSPACE)
+
+- Found, not fixed: `tvai review`, `tvai pattern` and `tools/tvproj_inventory.py` stop on AQUATIC SUBSPACE (backup
+  `User-Projects-20261220-1507`) with "packed mapping zone 24: more than one layer or slot, or undecoded options".
+  Mapping 3 is the factory multi-sample Limbo (`Limbo.elmulti`, 16 zones).
+- The message misleads: each zone has one layer and one slot. The five zero bytes we expect before the sample id are
+  five options, and here the fourth is set: `00 00 00 | 01 01 | 00` (all 16 zones, velocity byte 126). Its meaning is
+  not decoded; in the order of `tvproj.SLOT_OPTIONS` the fourth is `loop_mode`, which would fit a sustained instrument. After the zones the one-byte flag is
+  `01 01`, then the `.elmulti` path.
+- With that read in a scratch script A01 summarises completely. `repack_mapping_samples` assumes the same fixed offset
+  (id at zone + 13), so it needs the same fix. The project's other mappings read without it.
+- Fixed the same day: the five bytes are the slot options in alphabetical order and the fourth is `loop_mode`, 1 = Off
+  (`Limbo.elmulti` says `loop-mode = 'Off'`); the flag after the zones is the mapping kind (0 DrumSet, 1 MultiSample).
+  `unpack_mapping` and `repack_mapping_samples` share one zone reader; test `tests/check_tvproj_mapping.py`. A
+  multi-sample with loop points (for example Glass) still stops, now with the name of the option.
+
+## 2026-12-20: trig conditions and locks on OS 1.5.0 were invisible to our tools
+
+- Found while building the guitar jam (`docs/guitar-jam-plan.md`, section 9): the packed modifiers hold FILL and A:B
+  conditions, PROB, velocity, length and parameter locks. Decoded; `unpack_modifiers` and `pack_modifiers` in
+  `tools/tvproj.py`.
+- Found, not fixed: `tvai review`, `tvai pattern` and the arrangement page still count a FILL trig as a normal trig and
+  show only the velocity of the event byte on OS 1.5.0 projects (AQUATIC SUBSPACE T1 reads "syncopated" instead of four
+  on the floor). Fix: use `unpack_modifiers` in `tvproj_arrange.track_events` and `tvproj_pattern.summarise`.
+- Found, not fixed: the review's kick check also counts T2 (the same kick sample filtered down as a rumble) as a kick.
+- Not confirmed on the device: the FILL polarity (negate byte 0 read as "plays on FILL"), and that a step's velocity
+  wins over the track default.
+
+## Premortem 2026-12-20: guitar jam option 1 (370826c and the built project 124 TECHNO GUITAR)
+
+Changes: `d8ca5b5..370826c` (packed mappings and trig modifiers in `tools/tvproj.py`, `tools/build_guitar_jam.py`, tests,
+the two guides), the built project and its copy on the card, not yet loaded. Premise: we used it on the jam day, and
+something had gone wrong because of it. No independent reviewer agents were run.
+
+| # | Failure story | Check that would catch it | Result |
+|---|---|---|---|
+| 1 | The Tonverk refused the project as corrupt | `tvproj_check` on a folder copied back from the card: PASS, 12 device saves | Not checked on the device: the user's LOAD closes it |
+| 2 | The card copy was damaged although "0 mismatches" was reported | read back with O_DIRECT: 63 files, 0 differ | Ran, holds. **Correction:** the first sha256 run could read the computer's cache instead of the card |
+| 3 | The tests stayed green on a broken builder | 13 deliberate breakages (conditions, velocities, steps, ticks, mutes, tempo, notes) | Ran, holds: 13 of 13 turn a test red |
+| 4 | `tvproj_check` let a corrupt trig modifier or tick list through to the card | one wrong byte in a copy of the build | Found, fixed (a2529aa); it compared only the length |
+| 5 | A corrupt loop mode or mapping kind was read as "id N" and passed the check, against the docstring | `tests/check_tvproj_mapping.py`, failed first | Found, fixed (f72509a). **Correction:** the first probe changed the option byte, not its value, and looked fine |
+| 6 | Stray kicks on steps 3 and 4 blurred beat 1 of every round | T1 has retrig on at 1/4 with LEN 1/4; test failed first | Found, fixed (7fd1fe4): retrig off on the two kicks of bar 4. Whether the device repeats at the very end of LEN is not known |
+| 7 | [FILL] worked the wrong way round and the extra kicks came in every bar | none offline: the negate byte is inferred (agent J) | Not checked: the setup page asks the user to listen for it |
+| 8 | The guitar went silent, because the page said "mute everything except track 1" and it comes in through T9 and T16 | read the page against the routing | Found, fixed (b2e6bd5): mute tracks 2 to 8 |
+| 9 | The guitarist changed chord at the wrong bar, because the page allowed [FILL] anywhere and its kicks are the cue for beat 1 | read the page against the trigs | Found, fixed (b2e6bd5): [FILL] only in the fourth bar |
+| 10 | The user relied on "you already have this in A02" for the guitar input | node 1613 ROUT = 3: BUS 1 in one order, OUT EF in the manual's | Found, fixed (b2e6bd5): claim removed; the next save decides it |
+| 11 | The recorded chord jumped out, or a four-bar loop restarted every bar | T7 LEV 127; manual p. 43: longer lengths copy trigs | Found, fixed (b2e6bd5) |
+| 12 | LOAD threw away unsaved work | manual p. 33 | Found, fixed (b2e6bd5): save first |
+| 13 | The bass was out of tune with the guitar, or too loud (the user had it muted) | none offline: the Wavefinder's pitch is not decoded | Not checked: open A string and ears, on the setup page |
+| 14 | BUS 1 was not on MIDI, or the compressor numbers meant something else | none offline: indexes carried over from OS 1.4.x | Not checked: the user's screen, then the next save |
+| 15 | A device SAVE dropped or renumbered the drum sets, as in DUB TECHNO 01 | device saves keep their numbers (111 KICK HATS holds only mapping 7); our links 1 and 6 exist | Read only, holds |
+| 16 | Another caller of `unpack_mapping` broke (its "flag" became "kind") | grep of all callers; inventory, pattern, review and arrange tests | Ran, holds |
+| 17 | The tests crashed for someone who cloned the repository | fresh clone: 15 and 17 checks pass, the third skips | Ran, holds |
+| 18 | An interrupted backup crashed the modifier test for good | a `.partial` folder in a clone, failed first | Found, fixed (8486cf5) |
+| 19 | A push published the user's project | `git log origin/main..HEAD` | Found, not fixed (G1) |
+| 20 | Option 2 lost the hand settings, or stopped on a missing trig | read `build()`: kit and trigs come from one project | Found, not fixed (G2) |
+
+Open:
+- G1: the built project sits in its own last local commit, "wip: built project 124 TECHNO GUITAR". Drop it before a push
+  unless the user wants it public. Two of its files hold this computer's host name (a default one); 36 files already
+  published in `out-projects/` do as well.
+- G2: `tools/build_guitar_jam.py` reads trigs and kit from the same folder. Option 2 needs the kit from the user's save of
+  option 1 and the trigs from AQUATIC SUBSPACE A01; give `build()` a second source first.
+- G3: `tests/check_studio_guards.py` waits a fixed 0.5 s after cancelling a job and failed once ("cancelled status",
+  "history reloaded") with the whole suite running beside it; alone it passed 4 of 4. Nothing in `tools/studio/` changed.
+  Wait for the status instead, as the other Studio tests do.
+
+Final state: all 43 test files pass, `check_studio_guards` on its own (G3); `tvproj_check` PASS for the build; the card
+folder, read back from the card, equals it.
+
+## 2026-12-24: subtrack mutes off again in a new project (HOT TRAVELLER), repaired in place
+
+- HOT TRAVELLER, made on the device on 2026-12-22 and saved on 2026-12-24 (packed OS 1.5.0 layout), had
+  `note_mutes_enabled` = 0 on A01 T2 to T5, the four Subtracks tracks other than T1, so its GLOBAL mutes on T4
+  subtracks 6, 7 and 8 were ignored. The device fault still happens in new projects. Every other project on the card
+  checks OK (`tvproj_fix_mutes.py check`, backup `User-Projects-20261224-1413`).
+- Repaired in the card folder itself at the user's request, not as an MFIX copy: `tvproj_fix_mutes.py fix` on the
+  backup into a local folder (4 of 1725 keys changed, byte 61 from 0 to 1 in each, nothing else), `tvproj_check` PASS
+  against the 11 packed saves of the backup, then the local folder written over the card folder with `rsync --delete`,
+  byte-checked (20 files) and read back from the card.
+- Risk: if the Tonverk still holds HOT TRAVELLER in memory, its next SAVE writes the old flags back. LOAD or RELOAD
+  the project before any SAVE (manual p. 33).
+
+## 2026-12-24: improvement research round (report `reports/Tonverk AI project improvements.md`)
+
+Found by five research agents (haiku, notes in `research_notes/Tonverk AI project improvements/`), not fixed. "Checked"
+means the main session reran or read it; the rest are agent claims.
+
+- Public repo: `origin/main` publishes 219 files under `out-projects/`, 101 of them RocksDB `LOG` files, and
+  `.gitignore` did not cover `out-projects/` (checked). The agent reports 36 of them hold this computer's host name and
+  5 `LOG` files hold 32 local paths. **Partly fixed the same day** (user: "stop"): `out-projects/`, `research_notes/`
+  and `reports/` are ignored and `out-projects/` is removed from the index, so the next push stops publishing them;
+  the unpushed `124 TECHNO GUITAR` commit is dropped. The files stay in the published history (commit `def6d7f`
+  and earlier): the user chose to leave that history as it is, no rewrite (2026-12-24, "leave").
+- `tests/check_studio_jobs.py` failed when `TVAI_OUT` was set, because the fake `tvai` inherited it; `make test`
+  stopped at the first red suite; no workflow ran tests. **Fixed the same day**: the test gives its runner an
+  environment without `TVAI_OUT` (passes both ways); `make test` runs every suite and ends with a totals line
+  (43 ok, 0 skipped, 0 failed here with `TVAI_OUT` set; 20 ok, 23 skipped, 0 failed on a clean export of HEAD);
+  `.github/workflows/tests.yml` runs it on GitHub. Open: the workflow has not run on GitHub yet (nothing pushed).
+- Song-row subtrack mutes: an earlier entry here says rows cannot mute single subtracks, but the OS 1.4.1 manual's ROW
+  MUTE text says "Use the [TRIG]/[SUBTRACKS] keys to mute and unmute the tracks"
+  (`references/manual/tonverk-manual-os1.4.1.txt` lines 2690 to 2693, checked). Unresolved; settle it in the song-row
+  LOAD test on the device.
+- `tools/tvsong.py` checks neither the 256-row nor the 16-song limit (checked: no such check). The agent read both
+  limits in the OS 1.5.0 manual (10.11) and release notes saying more than 256 rows hung OS 1.4.x.
+- The subtrack-mute check exists only in `tools/tvproj_fix_mutes.py`; `tvai backup`, `tools/card_backup.py` and the
+  Studio Card panel do not run it, so HOT TRAVELLER was found by ear (`learning_workflow.md` section 2).
+- Card guards (`device_automation.md` section 5, line refs not checked): `push` skips existing files silently even when
+  their content differs; a project copy has no refusal for an existing `User/Projects` folder; the in-place
+  `rsync --delete` used for HOT TRAVELLER has no code guard.
+- Stale layout claims: CLAUDE.md line 33 says new generations still write `out/<date>/` (checked; the code writes
+  `out/raw/<date>` and the role folders, `tvai.py` around line 623); the agent also names CLAUDE.md lines 98 and 133 and
+  README line 105.
+- Hard-coded music paths (agent): `tools/studio/library.py:13`, `tools/lora/make_house_set.py:26`,
+  `tools/lora/run_house.sh`. `tests/check_prep.py` does not assert the -2 dBFS ceiling (agent).
+- About nine entries under Open are resolved but still listed (`code_health.md` section 3).
+- Hindsight refused every connection (127.0.0.1:8890) during the round; no draft documents were stored.
+- Elektronauts handbook thread 260582 returned 404 for JSON and HTML on 2026-12-24 (agent); status unknown, the user
+  checks in a browser.
+- Source conflicts for the user: ElevenLabs Starter credits 30,000 on the live pricing page against 40,000 in CLAUDE.md;
+  music cost 450 (measured), 750 (estimate) or 900 (pricing FAQ) credits a minute; Stable Audio 3 medium 1.4B (README)
+  against 2B (model card). An OS 1.5.0 manual exists (the agent read a fetched copy); the repo holds only OS 1.4.1.
