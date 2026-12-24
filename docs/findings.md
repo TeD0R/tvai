@@ -787,3 +787,16 @@ Open:
 
 Final state: all 43 test files pass, `check_studio_guards` on its own (G3); `tvproj_check` PASS for the build; the card
 folder, read back from the card, equals it.
+
+## 2026-12-24: subtrack mutes off again in a new project (HOT TRAVELLER), repaired in place
+
+- HOT TRAVELLER, made on the device on 2026-12-22 and saved on 2026-12-24 (packed OS 1.5.0 layout), had
+  `note_mutes_enabled` = 0 on A01 T2 to T5, the four Subtracks tracks other than T1, so its GLOBAL mutes on T4
+  subtracks 6, 7 and 8 were ignored. The device fault still happens in new projects. Every other project on the card
+  checks OK (`tvproj_fix_mutes.py check`, backup `User-Projects-20261224-1413`).
+- Repaired in the card folder itself at the user's request, not as an MFIX copy: `tvproj_fix_mutes.py fix` on the
+  backup into a local folder (4 of 1725 keys changed, byte 61 from 0 to 1 in each, nothing else), `tvproj_check` PASS
+  against the 11 packed saves of the backup, then the local folder written over the card folder with `rsync --delete`,
+  byte-checked (20 files) and read back from the card.
+- Risk: if the Tonverk still holds HOT TRAVELLER in memory, its next SAVE writes the old flags back. LOAD or RELOAD
+  the project before any SAVE (manual p. 33).
