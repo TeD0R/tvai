@@ -800,3 +800,39 @@ folder, read back from the card, equals it.
   byte-checked (20 files) and read back from the card.
 - Risk: if the Tonverk still holds HOT TRAVELLER in memory, its next SAVE writes the old flags back. LOAD or RELOAD
   the project before any SAVE (manual p. 33).
+
+## 2026-12-24: improvement research round (report `reports/Tonverk AI project improvements.md`)
+
+Found by five research agents (haiku, notes in `research_notes/Tonverk AI project improvements/`), not fixed. "Checked"
+means the main session reran or read it; the rest are agent claims.
+
+- Public repo: `origin/main` publishes 219 files under `out-projects/`, 101 of them RocksDB `LOG` files, and
+  `.gitignore` does not cover `out-projects/` (checked). The agent reports 36 of them hold this computer's host name and
+  5 `LOG` files hold 32 local paths. Owner decision: ignore rule and index removal, and whether to rewrite history. The
+  new `research_notes/` and `reports/` folders (local commits only) also need a publish decision before any push.
+- `tests/check_studio_jobs.py` fails when `TVAI_OUT` is set, because the fake `tvai` inherits it (checked: exit 1 with
+  it, "all passed" without). `make test` stops at the first red suite, so the other suites never ran in that call; on a
+  clean clone `make test` exits 0 with the project suite skipped (`code_health.md` section 2). No workflow runs tests.
+- Song-row subtrack mutes: an earlier entry here says rows cannot mute single subtracks, but the OS 1.4.1 manual's ROW
+  MUTE text says "Use the [TRIG]/[SUBTRACKS] keys to mute and unmute the tracks"
+  (`references/manual/tonverk-manual-os1.4.1.txt` lines 2690 to 2693, checked). Unresolved; settle it in the song-row
+  LOAD test on the device.
+- `tools/tvsong.py` checks neither the 256-row nor the 16-song limit (checked: no such check). The agent read both
+  limits in the OS 1.5.0 manual (10.11) and release notes saying more than 256 rows hung OS 1.4.x.
+- The subtrack-mute check exists only in `tools/tvproj_fix_mutes.py`; `tvai backup`, `tools/card_backup.py` and the
+  Studio Card panel do not run it, so HOT TRAVELLER was found by ear (`learning_workflow.md` section 2).
+- Card guards (`device_automation.md` section 5, line refs not checked): `push` skips existing files silently even when
+  their content differs; a project copy has no refusal for an existing `User/Projects` folder; the in-place
+  `rsync --delete` used for HOT TRAVELLER has no code guard.
+- Stale layout claims: CLAUDE.md line 33 says new generations still write `out/<date>/` (checked; the code writes
+  `out/raw/<date>` and the role folders, `tvai.py` around line 623); the agent also names CLAUDE.md lines 98 and 133 and
+  README line 105.
+- Hard-coded music paths (agent): `tools/studio/library.py:13`, `tools/lora/make_house_set.py:26`,
+  `tools/lora/run_house.sh`. `tests/check_prep.py` does not assert the -2 dBFS ceiling (agent).
+- About nine entries under Open are resolved but still listed (`code_health.md` section 3).
+- Hindsight refused every connection (127.0.0.1:8890) during the round; no draft documents were stored.
+- Elektronauts handbook thread 260582 returned 404 for JSON and HTML on 2026-12-24 (agent); status unknown, the user
+  checks in a browser.
+- Source conflicts for the user: ElevenLabs Starter credits 30,000 on the live pricing page against 40,000 in CLAUDE.md;
+  music cost 450 (measured), 750 (estimate) or 900 (pricing FAQ) credits a minute; Stable Audio 3 medium 1.4B (README)
+  against 2B (model card). An OS 1.5.0 manual exists (the agent read a fetched copy); the repo holds only OS 1.4.1.
