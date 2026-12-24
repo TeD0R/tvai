@@ -812,9 +812,11 @@ means the main session reran or read it; the rest are agent claims.
   and `reports/` are ignored and `out-projects/` is removed from the index, so the next push stops publishing them;
   the unpushed `124 TECHNO GUITAR` commit is dropped. Open: the files stay in the published history (commit
   `def6d7f` and earlier) until the user decides on a history rewrite and a force-push.
-- `tests/check_studio_jobs.py` fails when `TVAI_OUT` is set, because the fake `tvai` inherits it (checked: exit 1 with
-  it, "all passed" without). `make test` stops at the first red suite, so the other suites never ran in that call; on a
-  clean clone `make test` exits 0 with the project suite skipped (`code_health.md` section 2). No workflow runs tests.
+- `tests/check_studio_jobs.py` failed when `TVAI_OUT` was set, because the fake `tvai` inherited it; `make test`
+  stopped at the first red suite; no workflow ran tests. **Fixed the same day**: the test gives its runner an
+  environment without `TVAI_OUT` (passes both ways); `make test` runs every suite and ends with a totals line
+  (43 ok, 0 skipped, 0 failed here with `TVAI_OUT` set; 20 ok, 23 skipped, 0 failed on a clean export of HEAD);
+  `.github/workflows/tests.yml` runs it on GitHub. Open: the workflow has not run on GitHub yet (nothing pushed).
 - Song-row subtrack mutes: an earlier entry here says rows cannot mute single subtracks, but the OS 1.4.1 manual's ROW
   MUTE text says "Use the [TRIG]/[SUBTRACKS] keys to mute and unmute the tracks"
   (`references/manual/tonverk-manual-os1.4.1.txt` lines 2690 to 2693, checked). Unresolved; settle it in the song-row

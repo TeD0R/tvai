@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The Jobs panel's routes (tools/studio/jobsview.py): result files and audio. A fake tvai writes WAV files into
 TVAI_OUT or the output folder, prints their relative paths and also prints escapes. Nothing real is touched."""
+import os
 import sys
 import tempfile
 import threading
@@ -43,7 +44,10 @@ else:
     print("no wav here")
 """)
 
-runner = jobs.JobRunner(tmp / "state", [sys.executable, str(fake)])
+# The jobs must not inherit a TVAI_OUT from the shell that runs this test (CLAUDE.md asks for one in experiments):
+# the fake would write there and the checks on out/ would fail (findings, 2026-12-24).
+env = {k: v for k, v in os.environ.items() if k != "TVAI_OUT"}
+runner = jobs.JobRunner(tmp / "state", [sys.executable, str(fake)], env=env)
 ctx = context.Context(runner, root=tmp, out=out)
 studio = Studio(runner)
 jobsview.register(studio, ctx)
