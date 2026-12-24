@@ -44,7 +44,8 @@ manual page where you can.
     make studio        # tvai Studio: every command as a form, at http://127.0.0.1:8765
     make               # list the other targets (backup, review, push-dry, test)
 
-The page runs on this computer only. It reads projects from local copies under `backups/card` and `out-projects`,
+The page runs on this computer only. It reads projects from local copies under `backups/card` and `out-projects`
+(both stay on this computer and are not in the repository),
 and only its Card panel can write to the card (`push`: dry run first, then a typed confirm). It never ejects the
 card. Plan and decisions: `docs/ui-plan.md`.
 

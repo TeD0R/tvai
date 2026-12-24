@@ -807,9 +807,11 @@ Found by five research agents (haiku, notes in `research_notes/Tonverk AI projec
 means the main session reran or read it; the rest are agent claims.
 
 - Public repo: `origin/main` publishes 219 files under `out-projects/`, 101 of them RocksDB `LOG` files, and
-  `.gitignore` does not cover `out-projects/` (checked). The agent reports 36 of them hold this computer's host name and
-  5 `LOG` files hold 32 local paths. Owner decision: ignore rule and index removal, and whether to rewrite history. The
-  new `research_notes/` and `reports/` folders (local commits only) also need a publish decision before any push.
+  `.gitignore` did not cover `out-projects/` (checked). The agent reports 36 of them hold this computer's host name and
+  5 `LOG` files hold 32 local paths. **Partly fixed the same day** (user: "stop"): `out-projects/`, `research_notes/`
+  and `reports/` are ignored and `out-projects/` is removed from the index, so the next push stops publishing them;
+  the unpushed `124 TECHNO GUITAR` commit is dropped. Open: the files stay in the published history (commit
+  `def6d7f` and earlier) until the user decides on a history rewrite and a force-push.
 - `tests/check_studio_jobs.py` fails when `TVAI_OUT` is set, because the fake `tvai` inherits it (checked: exit 1 with
   it, "all passed" without). `make test` stops at the first red suite, so the other suites never ran in that call; on a
   clean clone `make test` exits 0 with the project suite skipped (`code_health.md` section 2). No workflow runs tests.
